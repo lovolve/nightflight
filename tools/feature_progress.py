@@ -72,7 +72,8 @@ def compute():
     표 = 이름표()
     fmap, ftable = 연결(), 기능표()
 
-    끝낸키 = [c[2] for c in led if len(c) > 2 and c[1] == "끝냄"]
+    끝낸정확 = {c[2] for c in led if len(c) > 3 and c[1] == "끝냄" and c[3] == "정확"}
+    끝낸키 = [c[2] for c in led if len(c) > 2 and c[1] == "끝냄" and c[2] not in 끝낸정확]
     없앤키 = [c[2] for c in led if len(c) > 2 and c[1] == "없어짐"]
     풀림 = [c[2] for c in led if len(c) > 2 and c[1] in ("풀림", "없어짐")]
 
@@ -134,7 +135,7 @@ def compute():
         elif kind == "남은것":
             if any(k in what for k in 없앤키):
                 continue
-            끝냈나 = any(k in what for k in 끝낸키)
+            끝냈나 = what in 끝낸정확 or any(k in what for k in 끝낸키)
             topic = c[5] if len(c) > 5 else ""
             name, miss, 하위 = 어디(topic)
             if name is None:

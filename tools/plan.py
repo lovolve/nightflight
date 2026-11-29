@@ -231,11 +231,12 @@ def _앱조건():
         return lambda 조건: "모름"
 
 
-def 단계기본깔기(단계):
+def 단계기본깔기(단계, 빠진것만=False):
     단계 = _단계(str(단계))
     rows = 읽기()
-    if any(r["단계"] == 단계 for r in rows) or not _단계기본.exists():
+    if (any(r["단계"] == 단계 for r in rows) and not 빠진것만) or not _단계기본.exists():
         return 0
+    있음 = {(r["기능"], r["세부기능"]) for r in rows if r["단계"] == 단계}
     오늘 = date.today().isoformat()
     n = 0
     맞나 = _앱조건()
@@ -249,6 +250,8 @@ def 단계기본깔기(단계):
                 if 판정 == "안걸림" or (꼭 and 판정 != "걸림"):
                     continue
             처음 = c[3].strip() if len(c) > 3 and c[3].strip() in 상태들 else "시작 전"
+            if (c[1].strip(), c[2].strip()) in 있음:
+                continue
             rows.append({"단계": 단계, "기능": c[1].strip(), "세부기능": c[2].strip(), "상태": 처음,
                          "이름표": c[4].strip() if len(c) > 4 else "", "출처": "단계 기본", "바뀐날": 오늘})
             n += 1

@@ -196,6 +196,10 @@ case "$KIND" in
   등록) _NFP="$(nf_part register)" || exit 1; . "$_NFP" ;;
   바로잡기) _NFP="$(nf_part correction)" || exit 1; . "$_NFP" ;;
   따라잡기) python3 -I "$NF_PYDIR/../tools/catch_up.py" "${@:2}" ;;
+  칸확인) NF_STATE="$NF_STATE" python3 -I "$NF_PYDIR/../tools/cell_ack.py" 적기 "${@:2}" ;;
+  칸확인취소) NF_STATE="$NF_STATE" python3 -I "$NF_PYDIR/../tools/cell_ack.py" 취소 "${@:2}" ;;
+  칸확인목록) NF_STATE="$NF_STATE" python3 -I "$NF_PYDIR/../tools/cell_ack.py" 목록 ;;
+  테스트깔기) NF_STATE="$NF_STATE" python3 -I "$NF_PYDIR/../tools/retest.py" ;;
   짝파일|짝확인|짝목록) NF_LEDGER="$STATE" python3 -I "$NF_PYDIR/../tools/file_pairs.py" "$1" "${@:2}" ;;
   개인정보초안) python3 -I "$NF_PYDIR/../tools/privacy_draft.py" "${NF_ROOT:-$PWD}" ;;
   레드팀) _NFP="$(nf_part redteam)" || exit 1; . "$_NFP" ;;

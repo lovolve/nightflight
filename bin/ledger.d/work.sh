@@ -333,6 +333,7 @@ else:
         print("   · %s%s" % (("[%s] " % lbl) if lbl else "", x["what"]))
     print()
     print("   ⭐ 끝내시면 그 줄을 「끝냄」으로, 안 하기로 하셨으면 「없어짐」으로 적습니다.")
+    print("   [모델] ledger.sh 끝냄 \"<그 줄의 글자 — 다른 줄과 겹치지 않게>\" · ledger.sh 없어짐 \"<글자>\" \"<까닭>\"")
 print()
 PYEOF
     ;;
@@ -342,15 +343,19 @@ PYEOF
     [ -f "$STATE" ] && awk -F'\t' -v k="$KEY" '$2=="남은것" && index($3,k){f=1} END{exit !f}' "$STATE" \
       || { echo "  「$KEY」이 들어간 «남은 것»을 못 찾았습니다." >&2; exit 1; }
     _nf_hits="$(awk -F'\t' -v k="$KEY" '
-      $2=="끝냄" { done[++n]=$3; next }
+      $2=="끝냄" { done[++n]=$3; ex[n]=($4=="정확"); next }
       $2=="남은것" { open[++m]=$3 }
-      END { for (i=1;i<=m;i++) { if (!index(open[i],k)) continue; c=0; for (j=1;j<=n;j++) if (done[j]!="" && index(open[i],done[j])) c=1; if (!c) print open[i] } }' "$STATE" 2>/dev/null)"
+      END { for (i=1;i<=m;i++) { if (!index(open[i],k)) continue; c=0; for (j=1;j<=n;j++) if (done[j]!="" && (ex[j] ? open[i]==done[j] : index(open[i],done[j]))) c=1; if (!c) print open[i] } }' "$STATE" 2>/dev/null)"
+    _nf_exact=""
+    if [ "$(printf '%s\n' "$_nf_hits" | grep -c .)" -gt 1 ] && printf '%s\n' "$_nf_hits" | grep -qxF -- "$KEY"; then
+      _nf_exact=1; _nf_hits="$KEY"
+    fi
     if [ "$(printf '%s\n' "$_nf_hits" | grep -c .)" -gt 1 ]; then
       echo "  ⛔ 「$KEY」이 든 «남은 것»이 여럿이라 닫지 않았습니다 — 닫을 줄의 글자를 더 길게 적으십시오:" >&2
       printf '%s\n' "$_nf_hits" | cut -c1-120 | sed 's/^/     · /' >&2
       exit 1
     fi
-    printf '%s\t끝냄\t%s\t\t\n' "$(date +%F)" "$KEY" >> "$STATE"
+    printf '%s\t끝냄\t%s\t%s\t\n' "$(date +%F)" "$KEY" "${_nf_exact:+정확}" >> "$STATE"
     echo "  · 끝냈습니다: $KEY"
     ;;
 esac

@@ -31,8 +31,9 @@ if os.path.exists(_mp):
         if len(c) == 2 and c[1].isdigit(): SMAP[c[0]] = int(c[1])
 
 broken = {}
-for d, k, what, why, pre, topic, bound in rows:
-    if k == "전제바뀜": broken[what] = pre
+broken_at = {}
+for _bi, (d, k, what, why, pre, topic, bound) in enumerate(rows):
+    if k == "전제바뀜": broken[what] = pre; broken_at[what] = _bi
     elif k == "전제해소":
         for _kk in [x for x in list(broken) if what in x or x in what]:
             del broken[_kk]
@@ -66,7 +67,8 @@ def bucket(lbl, smap):
     per.setdefault(i, {"decisions": [], "blocks": [], "open": [], "done": [], "labels": []})
     return per[i], i
 
-done_keys = [r[2] for r in rows if r[1] == "끝냄" and r[2].strip()]
+done_keys = [r[2] for r in rows if r[1] == "끝냄" and r[2].strip() and r[3] != "정확"]
+done_exact = {r[2] for r in rows if r[1] == "끝냄" and r[2].strip() and r[3] == "정확"}
 fixed_keys = [r[2] for r in rows if r[1] == "풀림" and r[2].strip()]
 gone_keys = [r[2] for r in rows if r[1] == "없어짐" and r[2].strip()]
 undone_keys = [r[2] for r in rows if r[1] == "되돌림"]
@@ -79,14 +81,16 @@ def _lbrows(n):
     return [l.rstrip("\n").split("\t") for l in open(q, encoding="utf-8") if "\t" in l and not l.startswith("#")]
 _ITEM = {c[0]: ((c[1] or None) if len(c) > 1 else None, (c[2] or None) if len(c) > 2 else None) for c in _lbrows("item-labels.tsv")}
 _FEED = {c[0]: (c[1], c[2], (c[3] or None) if len(c) > 3 else None) for c in _lbrows("feed-labels.tsv") if len(c) >= 3}
-for d, k, what, why, pre, topic, bound in rows:
+_다시정함 = {kk for kk in broken if any(r[1] == "결정" and kk in r[2] and _j > broken_at.get(kk, -1)
+                                    and not any(u in r[2] or r[2] in u for u in undone_keys) for _j, r in enumerate(rows))}
+for _ri, (d, k, what, why, pre, topic, bound) in enumerate(rows):
     if k == "단계":
         cur_lbl = what
         b, i = bucket(cur_lbl, SMAP)
         if what not in b["labels"]: b["labels"].append(what)
     elif k == "결정":
         if any(kk in what or what in kk for kk in undone_keys): continue
-        hit = next((v for kk, v in broken.items() if kk in what), None)
+        hit = next((v for kk, v in broken.items() if kk in what and broken_at.get(kk, -1) > _ri and kk not in _다시정함), None)
         it = {"at": d, "what": what, "premise": pre, "broken": hit or "", "topic": topic,
               "bound": bound,
               "직접": _직접정함(why)}
@@ -104,7 +108,7 @@ for d, k, what, why, pre, topic, bound in rows:
         bucket(cur_lbl, SMAP)[0]["blocks"].append(
             {"what": what, "why": why, "ifNot": pre, "key": topic})
     elif k == "남은것":
-        if not any(kk in what for kk in done_keys + gone_keys):
+        if what not in done_exact and not any(kk in what for kk in done_keys + gone_keys):
             bucket(restage("남은것", what, why or cur_lbl), SMAP)[0]["open"].append(
                 {"what": what, "key": pre, "topic": topic,
                  "이름표": _ITEM.get(what, (None, None))[0], "종류": _ITEM.get(what, (None, None))[1]})
@@ -577,6 +581,13 @@ if not _appname:
         pass
 _folder = os.path.basename(os.path.dirname(os.path.dirname(os.environ["STATE"]))) \
     if os.environ.get("STATE") else ""
+try:
+    import importlib.util as _cau
+    _cas = _cau.spec_from_file_location("cell_ack", os.path.join(os.environ.get("TOOLS") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"), "cell_ack.py"))
+    _cam = _cau.module_from_spec(_cas); _cas.loader.exec_module(_cam)
+    _칸확인 = _cam.읽기(rows)
+except Exception:
+    _칸확인 = {}
 _appicon = ""
 try:
     if os.environ.get("STATE"):
@@ -647,7 +658,7 @@ elif os.path.exists(_번역자리):
     os.remove(_번역자리)
 w("now.json", {"언어": _언어, "stuck": len(stuck), "updatedAt": datetime.datetime.now(datetime.timezone.utc)
                  .isoformat(timespec="seconds").replace("+00:00", "Z"),
-               "앱이름": _appname, "폴더": _folder, "제품아이콘": _appicon,
+               "앱이름": _appname, "폴더": _folder, "제품아이콘": _appicon, "칸확인": _칸확인,
                "가져오기": _가져오기,
                "작동안함": _작동안함,
                "따라잡기": _따라잡기,
@@ -748,9 +759,12 @@ except Exception:
     _srv = ""
 for base in [os.environ.get("NF_EXPLAIN", ""), _ed, _srv]:
     if base and os.path.isdir(base):
-        for f in os.listdir(base):
-            if f.endswith(".md"):
-                EXP[f[:-3]] = open(os.path.join(base, f), encoding="utf-8").read()
+        try:
+            for f in os.listdir(base):
+                if f.endswith(".md"):
+                    EXP[f[:-3]] = open(os.path.join(base, f), encoding="utf-8").read()
+        except OSError:
+            continue
         break
 _miss = set()
 def attach(items):

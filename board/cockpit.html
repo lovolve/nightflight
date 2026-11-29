@@ -1407,9 +1407,9 @@ header, .n-meta{padding-inline:16px}
       t += '<p class="fx">「' + esc(x[0]) + '」이 기록되지 않은 상태(「' + esc(x[1]) + '」)으로 갑니다</p>';
     });
     if((v['처음'] || []).length > 1)
-      t += '<p class="fx">시작하는 자리가 ' + v['처음'].length + '개입니다 — 하나로 결정해 주십시오</p>';
+      t += '<p class="fx">시작하는 자리가 ' + v['처음'].length + '개입니다(' + 이름셋(v['처음']) + ') — 하나로 결정해 주십시오</p>';
     if((v['내판단'] || []).length)
-      t += '<p class="fn">AI가 지정한 상태 ' + v['내판단'].length + '가지 — 확인이 필요합니다</p>';
+      t += '<p class="fn">AI가 지정한 상태 ' + v['내판단'].length + '가지(' + 이름셋(v['내판단']) + ') — 확인이 필요합니다</p>';
     return t + '</div>';
   }
 
@@ -1494,10 +1494,10 @@ header, .n-meta{padding-inline:16px}
     var 열림=컴퓨터열림;
     var 펼말=열림?'컴퓨터 상태 — 눌러서 접기':'컴퓨터 상태 — 눌러서 자세히 보기';
     if(md['못쟀다']) return '<button type="button" class="n-pc" data-pc aria-expanded="'+열림+'" aria-label="'+esc(펼말)+'"><span>'+'컴퓨터 상태 측정하지 못했습니다'+'</span></button>';
-    var 압=md['압박'], 메색=(압==null)?'':(({1:'pb',2:'py',4:'pr'})[압]||'pb');
+    var 압=md['압박'], 메색=(압==null)?'':(확인됨('컴퓨터','메모리')?'pb':(({1:'pb',2:'py',4:'pr'})[압]||'pb'));
     var 쓴=md['디스크쓴%'], 빈=md['빈용량GB'], 뜨=(쓴!=null&&쓴>=85)||(빈!=null&&빈<20);
-    var 용색=(빈==null)?'px':(뜨?'py':'pb');
-    var 부팅=md['시뮬부팅']||0, 유령=md['유령']||0, 시색=(부팅||유령)?'py':'pb';
+    var 용색=(빈==null)?'px':(뜨&&!확인됨('컴퓨터','저장공간')?'py':'pb');
+    var 부팅=md['시뮬부팅']||0, 유령=md['유령']||0, 시색=(부팅||유령)&&!확인됨('컴퓨터','시뮬레이터')?'py':'pb';
     var 메말='메모리'+' '+(md['압박말']||'');
     var 용말=(빈==null)?'여유 저장공간 측정하지 못했습니다':('여유 저장공간'+' '+빈+'GB');
     var 시말='작동 중인 시뮬레이터'+' '+(부팅?부팅+'개':'없음');
@@ -1615,7 +1615,11 @@ header, .n-meta{padding-inline:16px}
     for(var q=0;q<다.length;q++) if(같은일(다[q]['이름'], nm)){ var v=String(다[q]['최대']||''); return /^[0-9]+$/.test(v)?'최대 '+v+'일':'발표 없음'; }
     return '발표 없음';
   }
+  function 이름셋(xs){ xs=(xs||[]).map(function(x){ return esc(String(x)); }); return xs.slice(0,3).join(' · ')+(xs.length>3?' 외 '+(xs.length-3):''); }
   function 같은일(a,b){ a=String(a||''); b=String(b||''); return !!a && !!b && (a.indexOf(b)>=0 || b.indexOf(a)>=0); }
+  function 칸이름(x){ return String(x||'').split(/\s+/).filter(Boolean).join(' '); }
+  function 같은대상(적은,화면){ var a=칸이름(적은), b=칸이름(화면); if(!a||!b) return false; if(a===b) return true; var 뒤=b.slice(a.length); return b.indexOf(a)===0 && /^ (—|·|\()/.test(뒤); }
+  function 확인됨(칸,대상){ var d=(((last.now||{})['칸확인'])||{})[칸]||{}, k=Object.keys(d).filter(function(x){ return 같은대상(x,대상); })[0]; return k?String(d[k]['근거']||'확인함'):''; }
   function 절차들(){ var xs=[], st=last.stages||{}; Object.keys(st.per||{}).forEach(function(k){ ((st.per[k]||{}).open||[]).forEach(function(o){ if(o.topic==='절차') xs.push(o['이름표']||o.what); }); }); return xs; }
   function 세부들(p){ var xs=[]; (p['기능들']||[]).forEach(function(f){ (f['세부']||[]).forEach(function(z){ xs.push({f:f, z:z}); }); }); return xs; }
   function 표준수(기능){ var st=last.standards; if(!st||st['못쟀다']) return null;
@@ -1870,7 +1874,7 @@ var 남=[], 탈=[]; j.차례.forEach(function(s){ s.forEach(function(n){ if(!다
         +(개발?'<p class="fs-wh"><b>표시 시점</b>'+(g['언제']?esc(g['언제']):빈)+'</p>':'')
         +(요.length?((그린.length?'<div class="fx'+(개발?'':' solo')+'">'+그림+(개발?'<ol class="fx-l">'+설명+'</ol>':'')+'</div>':'')+(안그린.length?'<p class="fs-lb">이 화면에 들어가는 것</p><ul class="fx-mv">'+안그린.map(function(e){ return '<li>'+esc(문구(e))+'</li>'; }).join('')+'</ul>':'')):'')
         +(이동&&개발?'<p class="fs-lb">다음 화면</p>'+(g['갈림']?'<p class="fs-wh">'+esc(g['갈림'])+'</p>':'')+'<ul class="fx-mv">'+이동+'</ul>':'')
-        +(개발&&요.length&&끝<요.length?'<p class="fs-wh'+시킴(지시(['화면 흐름',n+' 화면','구성 요소'],'이 화면에 아직 안 들어간 것을 만들어 주세요.',(요.length-끝)+'개 미완료'))+'><b>남은 항목</b>'+(요.length-끝)+'개 · <span class="n-see">만들기 요청 말 복사</span></p>':'')
+        +(개발&&요.length&&끝<요.length?'<p class="fs-wh'+시킴(지시(['화면 흐름',n+' 화면','구성 요소'],'이 화면에 아직 안 들어간 것을 만들어 주세요.',(요.length-끝)+'개 미완료'))+'><b>남은 항목</b>'+(요.length-끝)+'개('+이름셋(요.filter(function(e){ return 요소몫(e)<1; }).map(function(e){ return e['설명']||e['번호']; }))+') · <span class="n-see">만들기 요청 말 복사</span></p>':'')
         +'</div></div>';
     }
   }
@@ -1929,7 +1933,7 @@ var 남=[], 탈=[]; j.차례.forEach(function(s){ s.forEach(function(n){ if(!다
   function 깃줄(꼴){
     var dc=((last.features||{})['설계점검'])||null; if(!dc) return '';
     var t='';
-    var mg=dc['막는것']||null, 비=(mg&&mg['비밀파일'])||[], 샘=비.filter(function(f){return f['올라감'];}).length, 열=비.filter(function(f){return !f['막힘']&&!f['올라감'];}).length;
+    var mg=dc['막는것']||null, 비=(mg&&mg['비밀파일'])||[], 샘=비.filter(function(f){return f['올라감']&&!확인됨('비밀값',f['파일']);}).length, 열=비.filter(function(f){return !f['막힘']&&!f['올라감'];}).length;
     var 실=(mg&&mg['안올린것'])?mg['안올린것'].filter(function(x){ return !비.some(function(f){return f['파일']===x['이름'];}); }):null;
     if(실) 실.sort(function(a,b){ return 안올림무게(a['이름'])-안올림무게(b['이름']); });
     var 종=(mg&&!실)?안올림묶음(mg['규칙']||[]):null;
@@ -1942,10 +1946,11 @@ var 남=[], 탈=[]; j.차례.forEach(function(s){ s.forEach(function(n){ if(!다
     var 깃요약='';
     var 깃몸='';
     if(비.length) 깃몸+='<div class="pc-g">'+비.map(function(f){ var 번호만=(f['키이름']||[]).length>0 && f['키이름'].every(function(k){ return /(^|_)(ID|IDS)$/i.test(k); });
-      var st=f['올라감']?(번호만?['nw','깃허브에 공개됨 — 번호만 들어 있음 · 저장소에서 제거 필요']:['bad','깃허브에 공개됨 — 삭제하고 키 교체 필요']):(f['막힘']?['','업로드되지 않음']:['nw','제외되지 않음']);
-      var 할=f['올라감']?(번호만?'이 파일을 저장소에서 제외해 주세요.':'이 파일의 키를 새로 바꿔 주세요.\n저장소 기록에서 이 파일을 지워 주세요.\n교체 순서를 먼저 보여 주세요.'):(f['막힘']?'':'이 파일이 깃허브에 업로드되지 않도록 제외해 주세요.');
+      var 교체함=f['올라감']?확인됨('비밀값',f['파일']):'';
+      var st=교체함?['nw','키 교체함 — '+교체함+' · 저장소 기록에는 파일이 남아 있음']:f['올라감']?(번호만?['nw','깃허브에 공개됨 — 번호만 들어 있음 · 저장소에서 제거 필요']:['bad','깃허브에 공개됨 — 삭제하고 키 교체 필요']):(f['막힘']?['','업로드되지 않음']:['nw','제외되지 않음']);
+      var 할=교체함?'':f['올라감']?(번호만?'이 파일을 저장소에서 제외해 주세요.':'이 파일의 키를 새로 바꿔 주세요.\n저장소 기록에서 이 파일을 지워 주세요.\n교체 순서를 먼저 보여 주세요.'):(f['막힘']?'':'이 파일이 깃허브에 업로드되지 않도록 제외해 주세요.');
       return '<span class="n'+(할?시킴(지시(['컴퓨터 상태','비밀값 파일',f['파일']],할,st[1])):'"')+'>'+esc(안올림이름(f['파일']))+'</span><span class="d '+st[0]+'">'+st[1]
-        +(f['올라감']&&!번호만&&(f['키이름']||[]).length?' · 교체할 키: '+f['키이름'].map(esc).join(' · '):'')+'</span>'; }).join('')+'</div>';
+        +(f['올라감']&&!교체함&&!번호만&&(f['키이름']||[]).length?' · 교체할 키: '+f['키이름'].map(esc).join(' · '):'')+'</span>'; }).join('')+'</div>';
     var 문제=(샘>0||열>0||!dc['gitignore']);
     if(문제) return 꼴==='카드'?카드('git', 깃제목, 깃요약, true, 깃몸||'<p class="pc-ex">깃허브 업로드 제외 목록을 만들어야 합니다.</p>'):'';
     return 꼴==='줄'?'<p class="sv-meta">'+esc(깃제목)+'</p>':'';
@@ -2001,7 +2006,7 @@ var 남=[], 탈=[]; j.차례.forEach(function(s){ s.forEach(function(n){ if(!다
     (p&&p['기능들']||[]).forEach(function(f){ t+='<p class="sv-group">'+esc(f['기능'])+'</p>';
       f['세부'].forEach(function(z){ var 된=z['상태']==='완료', 중=z['상태']==='진행 중';
         t+='<div class="sv-row'+(된?'"':시킴(지시(['출시 단계',f['기능'],z['이름']],중?'이 일을 마무리해 주세요.':'이 일을 시작해 주세요.',z['상태'])))+'><i class="'+(된?'ok':(중?'nw':'dim'))+'">●</i><span class="nm'+(된||중?'':' dim')+'">'+esc(z['이름'])+'</span><span class="r">'+(된?'끝':(중?'진행 중':'아직'))+'</span></div>'; }); });
-    var 걸=[].concat(g['걸림']||[], g['제출뒤']||[]);
+    var 걸=[].concat(g['걸림']||[], g['제출뒤']||[]).filter(function(x){ return !확인됨('출시절차',x['이름']); });
     t+='<p class="sv-group">출시 절차</p>'+(걸.length?걸.map(function(x){ return '<div class="sv-row'+시킴(지시(['출시 단계','출시 절차',x['이름']],'이 출시 절차를 진행해 주세요.\n제가 직접 해야 하는 일이면 순서를 정리해 보여 주세요.',''))+'><i class="nw">●</i><span class="nm">'+esc(x['이름'])+'</span><span class="r">'+(/^[0-9]+$/.test(String(x['최대']||''))?'최대 '+esc(x['최대'])+'일':'소요 기간 미발표')+'</span></div>'; }).join('')
       :'<div class="sv-row"><i class="ok">●</i><span class="nm">해당하는 출시 절차 없음</span><span class="r">'+(g['총']||0)+'개 중 0</span></div>');
     return t;
@@ -2039,7 +2044,7 @@ var 남=[], 탈=[]; j.차례.forEach(function(s){ s.forEach(function(n){ if(!다
       t+='<div class="sv-card">'
         +(보는f['설명']?'<p class="sv-meta">'+esc(보는f['설명'])+'</p>':'')
         +'<button type="button" class="n-see" data-see-std aria-expanded="'+확인열림+'">확인 항목 '+(확인열림?'접기 ▴':'보기 ▾')+'</button>'+(확인열림?확인요약글()+확인한것(보는f['기능']):'')
-        +(표n===0 && !기능끝(보는f)?'<div class="sv-row sv-act" role="button" tabindex="0" data-say="'+esc(지시(['개발 단계','설계표',보는f['기능']],'이 기능의 표준 방식을 리서치해서 기록해 주세요.','기준으로 삼을 표준 방식이 아직 없음'))+'"><i class="nw">!</i><span class="nm nw">표준방식 확인이 아직 없습니다</span><span class="pill nw">리서치하기</span></div>':'')
+        +(표n===0 && !기능끝(보는f) && !확인됨('표준',보는f['기능'])?'<div class="sv-row sv-act" role="button" tabindex="0" data-say="'+esc(지시(['개발 단계','설계표',보는f['기능']],'이 기능의 표준 방식을 리서치해서 기록해 주세요.','기준으로 삼을 표준 방식이 아직 없음'))+'"><i class="nw">!</i><span class="nm nw">표준방식 확인이 아직 없습니다</span><span class="pill nw">리서치하기</span></div>':'')
         +순.map(function(z){ var 된z=z['상태']==='완료', 지=(z===지금z), 손=손인가(z);
           return '<div class="sv-row'+(지?' cur':'')+(된z?'"':시킴(지시(['개발 단계','설계표',보는f['기능'],z['이름']],손?'이 세부기능의 문제를 해결하고 완료해 주세요.':'이 세부기능을 만들어 주세요.',z['상태']+(z['이름표']?' — '+z['이름표']:''))))+'><i class="'+(된z?'ok':(지||손?'nw':'dim'))+'">'+(된z?'✓':(지?'●':(손?세부표시[z['상태']]:'○')))+'</i><span class="nm'+(지?'':(된z?' done':' dim'))+'">'+esc(z['이름'])+'</span>'
             +(손?'<span class="r nw">'+esc(z['상태'])+'</span>':(된z?'<span class="r dim">'+확인종류(z)+'</span>':''))+'</div>'
@@ -2127,7 +2132,7 @@ var 남=[], 탈=[]; j.차례.forEach(function(s){ s.forEach(function(n){ if(!다
   }
   function 따라잡기카드(d){
     if(!d || !d['보일까']) return '';
-    var 단계=String(d['단계']||''), xs=d['제안']||[]; if(!xs.length) return '';
+    var 단계=String(d['단계']||''), xs=(d['제안']||[]).filter(function(x){ return !확인됨('따라잡기',x['이름']); }); if(!xs.length) return '';
     var 줄=xs.map(function(x){ var 하는중=!!x['고름'];
       var 말=지시(['지금 하실 일','지나간 단계에서 비어 있는 일',x['이름']],
         (하는중?'이 일을 이어서 해 주세요.':'이 일을 시작해 주세요.')+'\n남은 항목부터 순서대로 진행하고 기록해 주세요.\n끝나면 '+기록값(단계)+' 단계 일로 돌아가 주세요.', x['지금'],
@@ -2173,8 +2178,8 @@ var 남=[], 탈=[]; j.차례.forEach(function(s){ s.forEach(function(n){ if(!다
   function 사용자차례(cur, 앞줄, 덧칸){
     var pl=last.piled||{}, n=last.now||{}, g=last.gates||{}, 줄=[];
     var 끝=n['단계끝']; if(끝 && 끝['끝'] && 끝['다음이름']) 줄.push(['ok','→',esc(끝['이름'])+' 단계가 끝났습니다 — 다음은 '+esc(끝['다음이름'])+' 단계입니다','다음 단계']);
-    var 연결=n['스토어연결']; if(연결 && 연결['보일까']) 줄.push(['nw','!','앱스토어 연결하기 — 스토어 정보 · 사진 · 심사 메모를 AI가 대신 넣으려면 먼저 연결해야 합니다 — 지금: '+esc(연결['애플']),'연결하기']);
-    if(연결 && 연결['구글보일까']) 줄.push(['nw','!','구글 플레이 연결하기 — 스토어 정보를 AI가 대신 넣으려면 먼저 연결해야 합니다 — 지금: '+esc(연결['구글']),'구글 연결하기']);
+    var 연결=n['스토어연결']; if(연결 && 연결['보일까'] && !확인됨('스토어연결','애플')) 줄.push(['nw','!','앱스토어 연결하기 — 스토어 정보 · 사진 · 심사 메모를 AI가 대신 넣으려면 먼저 연결해야 합니다 — 지금: '+esc(연결['애플']),'연결하기']);
+    if(연결 && 연결['구글보일까'] && !확인됨('스토어연결','구글')) 줄.push(['nw','!','구글 플레이 연결하기 — 스토어 정보를 AI가 대신 넣으려면 먼저 연결해야 합니다 — 지금: '+esc(연결['구글']),'구글 연결하기']);
     (pl.decisions||[]).forEach(function(x){ if(x.broken) 줄.push(['nw','!',esc(x['항목']||x.what),'재결정 사항']); });
     if(n.ask&&n.ask.what) 줄.push(['nw','?',esc(n.ask.what),'답하기']);
     ((last.stuck||{}).items||[]).forEach(function(x){ 줄.push(['bad','×',esc(x['이름표']||x.what)+(x.todo?' — '+esc(x.todo):''),'방법 찾는 중']); });
@@ -2184,11 +2189,12 @@ var 남=[], 탈=[]; j.차례.forEach(function(s){ s.forEach(function(n){ if(!다
       if(z['상태']==='확인 필요' && !z['때'] && z['이름']!=='컴퓨터 사양 점검') 줄.push(['nw','!',esc(z['이름'])+(z['이름표']&&!(k==='5'&&/^직접|폰|실기기/.test(z['이름표']))?' — '+esc(z['이름표']):''),(k==='5'&&/^직접|폰|실기기/.test(z['이름표']||''))?'직접 테스트':'확인 필요',f,z,k]); }); }); });
     (((last.features||{})['검증기록'])||[]).forEach(function(x){ if(x['판정']==='치명적' && !x['닫힘']) 줄.unshift(['bad','!',esc(x['화면']||x['결론']),'주요 문제']); });
     if(typeof cur==='number' && (cur===5||cur===6)){
-      var 넘긴=[]; (((표['2']||{})['기능들'])||[]).forEach(function(f){ (f['세부']||[]).forEach(function(z){ if(z['상태']==='넘어감') 넘긴.push(String(z['이름'])); }); });
-      if(넘긴.length) 줄.push(['nw','!','검증에서 확인 없이 넘어간 가정 '+넘긴.length+'개 — 출시 전에 한 번 더 보십시오','넘긴 확인',null,null,null,넘긴]);
+      var 넘긴=[]; (((표['2']||{})['기능들'])||[]).forEach(function(f){ (f['세부']||[]).forEach(function(z){ if(z['상태']==='넘어감' && !확인됨('넘긴가정',z['이름'])) 넘긴.push(String(z['이름'])); }); });
+      if(넘긴.length) 줄.push(['nw','!','검증에서 확인 없이 넘어간 가정 '+넘긴.length+'개('+이름셋(넘긴)+') — 출시 전에 한 번 더 보십시오','넘긴 확인',null,null,null,넘긴]);
     }
     var 기다림=pl.waiting||[];
-    function 기다리나(t){ return 기다림.some(function(w){ return 같은일(w.what,t); }); }
+    var 기다린=pl.waited||[];
+    function 기다리나(t){ return 기다림.some(function(w){ return 같은일(w.what,t); }) || 기다린.some(function(w){ return 같은일(w.what,t); }) || !!확인됨('출시절차',t); }
     if(typeof cur==='number' && cur<6){
       var 미리=[].concat(g['오늘신청']||[], ((g['걸림']||[]).filter(function(x){ return x['시작']==='지금'; })), ((g['모름']||[]).filter(function(x){ var m=parseInt(x['최대'],10); return x['시작']==='지금' && (isNaN(m) || m>=7); })));
       미리=미리.filter(function(x,i){ return 미리.findIndex(function(y){ return 같은일(y['이름'],x['이름']); })===i; });
@@ -2196,7 +2202,7 @@ var 남=[], 탈=[]; j.차례.forEach(function(s){ s.forEach(function(n){ if(!다
       미리.forEach(function(x){ if(기다리나(x['이름'])) return; 준비.push(String(x['이름']).replace(/ — /g,' · '));
         var m=parseInt(x['최대'],10); if(!isNaN(m) && m>=14 && (!긴것 || m>긴것.m)) 긴것={이름:String(x['이름']).split(' — ')[0], m:m}; });
       절차들().forEach(function(t){ if(!기다리나(t) && !미리.some(function(x){return 같은일(x['이름'],t);})) 준비.push(String(t)); });
-      if(준비.length) 줄.push(['','○','출시 준비 '+준비.length+'가지 — 시작하면 하나씩 안내합니다'+(긴것?' — 가장 오래 드는 신청: '+esc(긴것.이름)+' · 최대 '+긴것.m+'일 · 지금 신청해 두면 좋습니다':''),'출시 준비',null,null,null,준비]);
+      if(준비.length) 줄.push(['','○','출시 준비 '+준비.length+'가지 — '+이름셋(준비)+(긴것?' — 가장 오래 드는 신청: '+esc(긴것.이름)+' · 최대 '+긴것.m+'일 · 지금 신청해 두면 좋습니다':''),'출시 준비',null,null,null,준비]);
     }
     var 할틀={'주요 문제':'이 주요 문제의 해결 방법을 정리해서 먼저 보여 주세요.','재결정 사항':'이 결정의 전제 조건이 변경됐습니다.\n변경된 내용을 보여 주고 다시 결정할 수 있게 해 주세요.','답하기':'이 질문에 답하려고 합니다.\n질문과 선택지를 먼저 보여 주세요.','방법 찾는 중':'진행이 중단된 이 작업을 검토해 주세요.\n중단된 이유와 시도할 방법을 먼저 보여 주세요.','확인 필요':'이 일을 확인하려고 합니다.\n무엇을 보면 되는지 먼저 알려 주세요.','미리 신청':'이 신청을 진행해 주세요.\n제가 직접 해야 하는 순서를 정리해 보여 주세요.','직접 하실 일':'이 일을 진행해 주세요.\n제가 직접 해야 하는 순서를 정리해 보여 주세요.','리서치 필요':'이 기능의 표준 방식을 리서치해서 기록해 주세요.','출시 준비':'출시에 필요한 신청을 시작하려고 합니다.\n시간이 오래 드는 신청부터 한 번에 하나씩 안내해 주세요.\n하나가 끝나면 다음 신청을 알려 주세요.','넘긴 확인':'검증 단계에서 확인 없이 넘어간 가정입니다.\n출시 전에 위험한 것이 있는지 하나씩 짧게 보여 주시고, 다시 확인할지 제가 고르게 해 주세요.','다음 단계':'다음 단계로 진행하려고 합니다.\n지금 단계의 결정 사항을 요약해 보여 주시고, 제가 승인하면 다음 단계를 기록해 주세요.','연결하기':'앱스토어 연결을 준비해 주세요.\n순서를 안내해 주시고, 제가 API 키를 드리면 연결되는지 확인해 주세요.','구글 연결하기':'구글 플레이 연결을 준비해 주세요.\n순서를 안내해 주시고, 제가 API 키를 드리면 연결되는지 확인해 주세요.'};
     var 방법틀={'다음 단계':['다음 단계 기록: ledger.sh 단계'],'연결하기':['차례 안내: 야간비행 플러그인 폴더의 asc.py 준비'],'구글 연결하기':['차례 안내: 야간비행 플러그인 폴더의 gplay.py 준비']};
@@ -2365,11 +2371,11 @@ var 남=[], 탈=[]; j.차례.forEach(function(s){ s.forEach(function(n){ if(!다
         var lf=남기능[0]||null, sub=null;
         if(lf){ sub=lf['세부'].filter(function(z){return z['상태']==='진행 중';})[0]||lf['세부'].filter(function(z){return z['상태']!=='완료'&&z['상태']!=='넘어감';})[0]||null; }
         var dg=last.doing||{}, 작업=null, 작업상태='';
-        if(dg['있나']){ 작업=dg['화면']?esc(dg['화면']):esc(dg['무엇']);  작업상태=dg['오늘인가']?'오늘 진행 중':('마지막으로 한 작업 · '+날(dg['언제'])); }
+        if(dg['있나']){ 작업=dg['화면']?esc(dg['화면']):esc(dg['무엇']);  작업상태=dg['오늘인가']?'오늘 진행 중':('끝을 안 적음 · '+날(dg['언제'])+' 시작'); }
         var 다음=dg['다음']?(dg['다음']['화면']?esc(dg['다음']['화면']):esc(dg['다음']['무엇'])):null;
         단계속+='<div class="n-stg cur one">'
           +((작업&&cur!==4)?'<div class="n-task">'
-             +(작업?칸들([['지금 작업',작업+' '+칩(작업상태,dg['오늘인가']?'w':'')+(dg['오늘인가']&&dg['예상']?' '+칩('약 '+esc(dg['예상'])+' · '+esc(String(dg['언제']).slice(-5))+' 시작',''):'')]].concat(다음?[['다음',다음]]:[]),'one'):'')
+             +(작업?칸들([[dg['오늘인가']?'지금 작업':'끝을 안 적은 작업',작업+' '+칩(작업상태,dg['오늘인가']?'w':'')+(dg['오늘인가']&&dg['예상']?' '+칩('약 '+esc(dg['예상'])+' · '+esc(String(dg['언제']).slice(-5))+' 시작',''):'')]].concat(다음?[['다음',다음]]:[]),'one'):'')
              +(dg['오늘인가']&&(dg['찾은것']||[]).length?'<ol class="n-found">'+dg['찾은것'].map(function(f){return '<li><span class="t">'+esc(f['언제'])+'</span>'+esc(f['무엇'])+'</li>';}).join('')+'</ol>':'')
              +'</div>':'')
           +(cp?단계모양(cur,cp,true):(cur<=3?(cur===3&&((((last.features||{})['설계표'])||{})['화면들']||[]).length?화면설계도():칸들([[단위[cur],'아직 없음 — 이 단계에서 기록합니다']],'one')):칸들([['설계표',칩('설계표 없음','a')]],'one')))
@@ -2468,7 +2474,7 @@ var 남=[], 탈=[]; j.차례.forEach(function(s){ s.forEach(function(n){ if(!다
         var 못들은={}; 모름.forEach(function(x){(x['못들은것']||[]).forEach(function(w){못들은[w]=1;});});
         var 못=Object.keys(못들은);
         h+='<div class="n-gs">'+칸들([['출시 절차',String(g['총']||0)],['해당',String(걸림.length)],['해당 없음',String(g['안걸림']||0)],['미확인',String(모름.length)]],'row')
-          +(못.length?칸들([['모름 이유','답 안 한 질문 '+못.length+'개']],'one'):'')+'</div>';
+          +(못.length?칸들([['모름 이유','답 안 한 질문 '+못.length+'개('+이름셋(못)+')']],'one'):'')+'</div>';
       }
     } else {
       h+=칸들([['출시 절차',String((g&&g['총'])||0)],['해당','0'],['해당 없음',String((g&&g['안걸림'])||0)]],'top');
@@ -2711,7 +2717,7 @@ var 남=[], 탈=[]; j.차례.forEach(function(s){ s.forEach(function(n){ if(!다
     안내띄움(t, 칸); }
 
   function setLive(on,t){var e=$('live'); e.className=on?'on':''; $('live-t').textContent=t; e.style.display=on?'none':'';}
-  var 꼴표={"attempts":{"기능별":{"*":["A","O"]},"모른낱말":"A"},"bound":{"by":{"돈":["A","O"],"못되돌림":["A","O"],"법":["A","O"],"시간":["A","O"]}},"brain":{"최근":["A","O"]},"bystage":{"0":{"줄":["A","O"]},"1":{"줄":["A","O"]},"2":{"치명적":["A","O"],"확인됨":["A","O"]},"3":{"갈래":{"조종석 상태 화면":["A","O"]},"넣음":"A","다음번":"A","뺌":"A"},"5":{"줄":["A","O"]},"6":{"줄":["A","O"]}},"decisions":{"items":["A","O"]},"deps":{"고치는쪽별":{"*":["A","O"]},"따져본기능":"O","모른낱말":"A"},"doing":{"준비":{"단계":["A",{"줄":["A","A"]}]},"찾은것":["A","O"]},"features":{"검증기록":["A","O"],"기능들":["A",{"막힌것":"A","하위":["A",{"남은줄들":["A","O"],"줄들":["A","O"]}]}],"미연결주제":"O","설계점검":{"개인정보나감":["A","O"],"구조":{"묶임":"A","부품":["A",{"칸":["A","O"]}],"흐름":["A",{"단계":"A","단계부품":"A"}]},"구조내용":["A",{"줄":"A"}],"막는것":{"규칙":"A","비밀파일":["A",{"키이름":"A"}],"안올린것":["A","O"]}},"설계표":{"단계":{"*":{"기능들":["A",{"세부":["A",{"때":"O"}],"수":"O"}]}},"상태들":"A","안정함":"A","없앤것":["A","O"],"하는일들":["A",{"차례":["A","A"]}],"화면들":["A",{"문제":"A","상태":["A","O"],"요소":["A","O"],"이동":["A","O"]}]},"제품소개":"O","주제없음":"O","진단값":"O"},"feed":{"items":["A","O"]},"gates":{"걸림":["A","O"],"날짜없음":["A","O"],"막힘":"A","모름":["A",{"못들은것":"A"}],"오늘신청":"A","이미한것":"A","이미한것고를것":["A","A"],"제출뒤":["A","O"]},"machine":{"걸리나":"A","걸리나짝":["A","A"],"판":"O","한도":{"한도":["A","O"]},"할말":"O"},"now":{"ask":{"handled":"A"},"repeat":"O","verifyKinds":"O","가져오기":{"칸":["A","O"]},"다른프로젝트":["A","O"],"단계끝":{"조건":["A","O"]},"따라잡기":{"고름":"A","끝낸것":"A","제안":["A",{"남은것":"A"}]},"스토어연결":"O","작동안함":{"줄":["A","O"]}},"piled":{"blocks":["A","O"],"decisions":["A","O"],"dict":{"risen":["A","O"]},"reverted":["A","O"],"stageDays":["A","O"],"waited":"A","waiting":"A"},"plan":{"프로젝트":["A","O"]},"readdates":{"안읽은것":["A","O"],"줄들":["A","O"]},"stages":{"loose":{"blocks":["A","O"],"decisions":["A","O"],"done":["A","O"],"labels":"A","open":["A","O"]},"per":{"*":{"blocks":["A","O"],"decisions":["A","O"],"done":["A","O"],"labels":"A","open":["A","O"]}}},"standards":{"기능별":{"*":["A","O"]},"모른낱말":"A","실패확인기능":"A","표준확인기능":"A"},"states":{"기능별":{"*":{"*":{"갈곳":"A"}}},"기능별본것":{"*":{"내판단":"A","막다른":"A","상태들":{"*":"A"},"실패출구없음":"A","아직안정함":"A","없는곳":"A","처음":"A"}},"설명들":"O"},"stuck":{"items":["A","O"]}};
+  var 꼴표={"attempts":{"기능별":{"*":["A","O"]},"모른낱말":"A"},"bound":{"by":{"돈":["A","O"],"못되돌림":["A","O"],"법":["A","O"],"시간":["A","O"]}},"brain":{"최근":["A","O"]},"bystage":{"0":{"줄":["A","O"]},"1":{"줄":["A","O"]},"2":{"치명적":["A","O"],"확인됨":["A","O"]},"3":{"갈래":{"조종석 상태 화면":["A","O"]},"넣음":"A","다음번":"A","뺌":"A"},"5":{"줄":["A","O"]},"6":{"줄":["A","O"]}},"decisions":{"items":["A","O"]},"deps":{"고치는쪽별":{"*":["A","O"]},"따져본기능":"O","모른낱말":"A"},"doing":{"준비":{"단계":["A",{"줄":["A","A"]}]},"찾은것":["A","O"]},"features":{"검증기록":["A","O"],"기능들":["A",{"막힌것":"A","하위":["A",{"남은줄들":["A","O"],"줄들":["A","O"]}]}],"미연결주제":"O","설계점검":{"개인정보나감":["A","O"],"구조":{"묶임":"A","부품":["A",{"칸":["A","O"]}],"흐름":["A",{"단계":"A","단계부품":"A"}]},"구조내용":["A",{"줄":"A"}],"막는것":{"규칙":"A","비밀파일":["A",{"키이름":"A"}],"안올린것":["A","O"]}},"설계표":{"단계":{"*":{"기능들":["A",{"세부":["A",{"때":"O"}],"수":"O"}]}},"상태들":"A","안정함":"A","없앤것":["A","O"],"하는일들":["A",{"차례":["A","A"]}],"화면들":["A",{"문제":"A","상태":["A","O"],"요소":["A","O"],"이동":["A","O"]}]},"제품소개":"O","주제없음":"O","진단값":"O"},"feed":{"items":["A","O"]},"gates":{"걸림":["A","O"],"날짜없음":["A","O"],"막힘":"A","모름":["A",{"못들은것":"A"}],"오늘신청":"A","이미한것":"A","이미한것고를것":["A","A"],"제출뒤":["A","O"]},"machine":{"걸리나":"A","걸리나짝":["A","A"],"판":"O","한도":{"한도":["A","O"]},"할말":"O"},"now":{"ask":{"handled":"A"},"repeat":"O","verifyKinds":"O","가져오기":{"칸":["A","O"]},"다른프로젝트":["A","O"],"단계끝":{"조건":["A","O"]},"따라잡기":{"고름":"A","끝낸것":"A","제안":["A",{"남은것":"A"}]},"스토어연결":"O","작동안함":{"줄":["A","O"]},"칸확인":{"비밀값":{"supabase/migrations/x_secret.sql":"O"}}},"piled":{"blocks":["A","O"],"decisions":["A","O"],"dict":{"risen":["A","O"]},"reverted":["A","O"],"stageDays":["A","O"],"waited":"A","waiting":"A"},"plan":{"프로젝트":["A","O"]},"readdates":{"안읽은것":["A","O"],"줄들":["A","O"]},"stages":{"loose":{"blocks":["A","O"],"decisions":["A","O"],"done":["A","O"],"labels":"A","open":["A","O"]},"per":{"*":{"blocks":["A","O"],"decisions":["A","O"],"done":["A","O"],"labels":"A","open":["A","O"]}}},"standards":{"기능별":{"*":["A","O"]},"모른낱말":"A","실패확인기능":"A","표준확인기능":"A"},"states":{"기능별":{"*":{"*":{"갈곳":"A"}}},"기능별본것":{"*":{"내판단":"A","막다른":"A","상태들":{"*":"A"},"실패출구없음":"A","아직안정함":"A","없는곳":"A","처음":"A"}},"설명들":"O"},"stuck":{"items":["A","O"]}};
   function 상자(x){ return x!==null && typeof x==='object' && !Array.isArray(x); }
   function 맞추기(v, f){
     if(f==='A'||Array.isArray(f)){ if(!Array.isArray(v)) return [];

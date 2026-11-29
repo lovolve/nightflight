@@ -86,6 +86,8 @@ def 옛판정리(뿌리: Path, 내자리: int) -> list:
             continue
         if d.get("뿌리") == 내표 or (d.get("폴더") != 폴더 and d.get("뿌리") != 폴더):
             continue
+        if isinstance(d.get("본때"), (int, float)) and time.time() - float(d["본때"]) < 60:
+            continue
         try:
             번호들 = subprocess.run(["lsof", "-tnP", "-iTCP:%d" % 자리, "-sTCP:LISTEN"],
                                  capture_output=True, text=True, timeout=5).stdout.split()

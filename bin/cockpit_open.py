@@ -148,6 +148,14 @@ def 대화시작(_입력: dict) -> int:
     return 0
 
 
+def 칸이보이나(뿌리) -> bool:
+    try:
+        import cockpit_server
+        return cockpit_server.안보인지(Path(뿌리))[0] == 1
+    except Exception:
+        return False
+
+
 def 첫글(_입력: dict) -> int:
     대화 = str(_입력.get("session_id") or "")
     if not 대화:
@@ -163,6 +171,8 @@ def 첫글(_입력: dict) -> int:
         return 0
     주소 = 서버주소(뿌리)
     if not 주소:
+        return 0
+    if 칸이보이나(뿌리):
         return 0
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
                                              "additionalContext": 알림글(주소, _영어())}}, ensure_ascii=False))

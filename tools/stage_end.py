@@ -101,7 +101,7 @@ def 조건(idx, lp=None):
         out.append({"이름": "%s 표의 항목" % 단계들[idx], "됨": 끝 + 넘 == len(내것),
                     "지금": "%d/%d 완료" % (끝, len(내것) - 넘) + (" · 넘어감 %d" % 넘 if 넘 else "")})
     if idx in (4, 5):
-        로그인말 = re.compile(r"로그인|회원\s*가입|가입하기|sign\s*-?\s*in|log\s*-?\s*in|sign\s*-?\s*up", re.I)
+        로그인말 = re.compile(r"로그인|회원\s*가입|가입하기|\b(?:sign\s*-?\s*in|log\s*-?\s*in|sign\s*-?\s*up)\b", re.I)
         삭제말 = re.compile(r"계정\s*삭제|회원\s*탈퇴|탈퇴|계정\s*지우|delete\s+account|account\s+deletion", re.I)
         if any(로그인말.search(r["기능"] + " " + r["세부기능"]) for r in 표줄 if r.get("출처") != "단계 기본"):
             삭제 = [r for r in 표줄 if 삭제말.search(r["세부기능"]) or 삭제말.search(r["기능"])]

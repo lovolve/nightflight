@@ -560,11 +560,18 @@ if at and not at.get("못쟀다"):
         say("   ⛔ **같은 막힌 길을 다시 가지 마십시오.**")
         say()
 
+_doing = J("doing.json")
+if isinstance(_doing, dict) and _doing.get("있나") and not _doing.get("오늘인가"):
+    say("⏸ **끝을 안 적은 «하는 중» 1건** — %s(%s 시작)" % (적음(_doing.get("화면") or _doing.get("무엇") or "", 60), 적음(str(_doing.get("언제") or ""), 16)))
+    say("   [모델] 첫 답을 하기 전에 기록 · 커밋으로 그 일이 끝났는지 보십시오. 끝났으면 `ledger.sh 하는중끝` 다음 `ledger.sh 조종석지금` 을 부르십시오. 이어서 하는 일이면 그대로 두십시오. 사용자에게 묻지 않습니다.")
+    say()
+
 if opens:
     rows, tail = cut(opens, 6, "카드")
     say("**지금 하던 것** %d건" % len(opens))
     for x in rows: say("   · %s" % 적음(x["what"]))
     if tail: say(tail)
+    say("   [모델] 사용자가 끝났다고 하면 ledger.sh 끝냄 \"<그 줄의 글자 — 다른 줄과 겹치지 않게 충분히 길게>\", 안 하기로 하면 ledger.sh 없어짐 \"<글자>\" \"<까닭>\" 으로 닫습니다.")
     say()
 
 try:

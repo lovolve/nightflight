@@ -7,14 +7,14 @@ import re
 from pathlib import Path
 
 서버 = "https://tmrivrgrtgsjevikwagr.supabase.co"
-유료열림 = False
+유료열림 = True
 결제주소 = "https://nightflight.lovolve.app/account/"
 대기주소 = "https://nightflight.lovolve.app/wait/?for=paid"
 
 
 def 결제말(en: bool = False) -> str:
     if 유료열림:
-        return ("Buy on your account page: " + 결제주소) if en else ("결제하는 곳(내 계정 화면): " + 결제주소)
+        return ("Buy on your account page: " + 결제주소 + "?lang=en") if en else ("결제하는 곳(내 계정 화면): " + 결제주소)
     return ("Paid plans are coming soon. Get notified when they open: " + 대기주소 + "&lang=en") if en else ("유료 플랜은 준비 중입니다. 열리면 알림 받기: " + 대기주소)
 
 

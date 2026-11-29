@@ -86,13 +86,16 @@ $_nf_up"
   done
   _nf_cands="$_nf_cands
 $_nf_r2"
-  while IFS= read -r _nf_want; do
+  case $- in *f*) _nf_glob=;; *) _nf_glob=1; set -f;; esac
+  _nf_oifs="$IFS"; IFS='
+'
+  for _nf_want in $_nf_cands; do
     [ -n "$_nf_want" ] || continue
     _nf_hit="$(printf '%s\n' "$_nf_regs" | awk -F'\t' -v w="$_nf_want" '$1==w{print $2; exit}')"
     [ -n "$_nf_hit" ] && { NF_ROOT="$_nf_hit"; break; }
-  done <<EOF_NF_CANDS
-$_nf_cands
-EOF_NF_CANDS
+  done
+  IFS="$_nf_oifs"; unset _nf_oifs
+  [ -n "$_nf_glob" ] && set +f; unset _nf_glob
   unset _nf_r1 _nf_r2 _nf_t _nf_want _nf_hit _nf_e _nf_hm _nf_regs _nf_cands _nf_up
 fi
 unset _nf_ppl

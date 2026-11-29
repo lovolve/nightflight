@@ -24,7 +24,8 @@ _nf_first=""
 if [ -n "${NF_SESSION:-}" ] && { [ -e "$_nf_pd" ] || [ -e "$_nf_pd.done" ]; }; then
   _nf_first=1; rm -f "$_nf_pd.done" 2>/dev/null
 fi
-if [ -z "$_nf_first" ] && [ "${CLAUDE_CODE_ENTRYPOINT:-}" = "claude-desktop" ] && [ -n "${NF_SESSION:-}" ]; then
+_nf_auto="$(printf '%s' "$IN" | python3 -I "$HERE/cockpit_next_message.py" --자동말 2>/dev/null)"
+if [ -z "$_nf_first" ] && [ -z "$_nf_auto" ] && [ "${CLAUDE_CODE_ENTRYPOINT:-}" = "claude-desktop" ] && [ -n "${NF_SESSION:-}" ]; then
   _nf_pg="$(python3 -I "$HERE/cockpit_server.py" "$NF_ROOT" --안보인지 2>/dev/null)" && [ -n "$_nf_pg" ] && {
     _nf_pm="$(nf_state_of "$NF_ROOT")/internal/pane_gone"
     _nf_pk="$NF_SESSION	${_nf_pg#*	}"

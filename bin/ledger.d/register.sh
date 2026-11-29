@@ -32,8 +32,15 @@ case "$KIND" in
       fi ;;
     esac
     _nf_again=""; _nf_resume=""
-    _nf_moved=""
+    _nf_moved=""; _nf_elsewhere=""
+    _nf_pidf="$(head -c 160 "$NF_ROOT/.nightflight-product" 2>/dev/null | tr -d '[:space:]')"
     if ! awk -F'\t' -v r="$NF_ROOT" '$2=="프로젝트"&&$3==r{f=1} END{exit !f}' "$NF_PERSON" 2>/dev/null \
+       && awk -F'\t' '$2=="준비끝"{d=1} $2=="단계"&&substr($3,1,1)!="0"{d=1} END{exit !d}' "$STATE" 2>/dev/null \
+       && [ -n "$_nf_pidf" ] && ! awk -F'\t' -v n="$_nf_pidf" '$2=="프로젝트"&&$4==n{f=1} END{exit !f}' "$NF_PERSON" 2>/dev/null; then
+      _nf_elsewhere=1
+      _nf_t "  이 폴더에는 다른 컴퓨터에서 쓰던 야간비행 기록이 있습니다. 단계와 기록은 그대로 이어 쓰고, 이 컴퓨터만 새로 점검합니다." \
+            "  This folder has Nightflight records from another computer. Your stage and records carry on; only this computer gets checked."
+    elif ! awk -F'\t' -v r="$NF_ROOT" '$2=="프로젝트"&&$3==r{f=1} END{exit !f}' "$NF_PERSON" 2>/dev/null \
        && awk -F'\t' '$2=="준비끝"{d=1} $2=="단계"&&substr($3,1,1)!="0"{d=1} END{exit !d}' "$STATE" 2>/dev/null; then
       mkdir -p "$(dirname "$NF_PERSON")" 2>/dev/null
       printf '%s\t프로젝트\t%s\t\t\t\n' "$(date +%F)" "$(printf '%s' "$NF_ROOT" | tr -d '\t\r\n')" >> "$NF_PERSON" 2>/dev/null
@@ -90,6 +97,13 @@ except Exception: pass' 2>/dev/null)"
     [ -n "$_nf_again" ] && [ -z "${_nf_resume:-}" ] && exit 0
     _NAME="$(python3 -I "$NF_PYDIR/name_candidates.py" "$NF_ROOT" 2>/dev/null | head -1 | tr -d '\t\r')"
     [ -n "$_NAME" ] && echo "  [모델] 앱 설정에서 찾은 제품 이름 후보: «$_NAME» — 사용자에게 «제품 이름을 «$_NAME»(으)로 할까요?»(영어 사용자에게는 영어로) 묻고, 그렇다고 하시면 ledger.sh 앱설정 앱이름 \"<이름>\" 사용자 로 적으십시오."
+    if [ -n "$_nf_elsewhere" ]; then
+      _nf_cur="$(awk -F'\t' '$2=="단계"{v=$3} END{print v}' "$STATE" 2>/dev/null)"
+      echo "  [모델] 다른 컴퓨터에서 쓰던 제품입니다(지금 단계: ${_nf_cur:-모름}). 이 순서로만 하십시오:"
+      echo "  [모델]  1) 조종석을 만듭니다: $NF_PYDIR/board_push.sh --지금만들기 \"$NF_ROOT\" 를 돌려 나온 차례대로 하십시오."
+      echo "  [모델]  2) 0-진단 스킬의 «이 컴퓨터 점검»만 합니다(질문 없이). 본 것을 한 줄로 말합니다. ⛔ ledger.sh 단계 를 부르지 않습니다 — 단계는 그대로 이어 갑니다."
+      echo "  [모델]  3) 끝나면 ledger.sh 준비끝 을 부르고, 지금 단계의 일을 이어 갑니다. 제품 질문 · 기획 제안 · 가져오기는 하지 않습니다(이미 기록에 있습니다)."
+    else
     echo "  [모델] 지금 바로 이 순서로 하십시오(사용자에게는 등록했다는 것과 칸 안내만 한 줄씩 전합니다):"
     echo "  [모델]  1) 조종석을 먼저 만듭니다: $NF_PYDIR/board_push.sh --지금만들기 \"$NF_ROOT\" 를 돌려 나온 차례대로 하십시오(올릴지 묻는 것부터)."
     echo "  [모델]  2) 0-진단 스킬로 이 컴퓨터를 점검하고(질문 없이), 본 것을 한 줄로 말한 뒤 ledger.sh 단계 \"0. 진단\" 으로 적습니다."
@@ -103,6 +117,7 @@ except Exception: pass' 2>/dev/null)"
     echo "  [모델]     시작할 때 대화창에 «지금 ~하고 있습니다» 한 줄 + ledger.sh 하는중 \"<그 말>\" --화면 \"<«~하는 중» 꼴 — 예: 이 컴퓨터 점검하는 중>\" (조종석의 «지금 하는 일» 줄이 됩니다) — 1분 넘게 걸리면 --예상 \"3~5분\" 을 붙이고 «다른 일을 하셔도 됩니다»라고 말합니다"
     echo "  [모델]     하는 동안 찾거나 끝낸 것마다 대화창에 한 줄 + ledger.sh 찾음 \"<그 줄>\" (조종석 «지금 작업» 밑에 쌓입니다 · data/tool_use.md «1분 넘게 걸리는 일»)"
     echo "  [모델]     끝나면 대화창에 «~이 끝났습니다» 한 줄 + ledger.sh 조종석지금 (조종석이 있으면 그 칸을 바로 올립니다 · 작은 걸음마다는 부르지 않습니다)"
+    fi
     _nf_rules="$(printf '{}' | NF_RULES_ONLY=1 NF_STATE="$NF_STATE" HERE="$NF_PYDIR" NF_CALL="$(awk -F'\t' '$2=="호칭"{v=$3; s=1} END{if (s) print v}' "$NF_PERSON" 2>/dev/null | tr -d '\000-\037\177')" python3 -I "$NF_PYDIR/session_start.py" 2>/dev/null)"
     [ -n "$_nf_rules" ] && printf '\n  [모델] 이 대화는 등록 전에 열려 대화 시작 안내를 받지 못했습니다. 아래를 이 대화에서 지키십시오.\n%s\n' "$_nf_rules" | sed '3,$s/^/  [모델] /'
     ;;

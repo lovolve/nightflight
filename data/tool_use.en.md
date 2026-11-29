@@ -45,6 +45,14 @@ Use these only when the tool exists in Claude Code. If it does not, skip it and 
 - If this tool cannot start agents, tell the user the independent check could not run. Do not record the result yourself.
 - If the user says a feature is also important, run `ledger.sh 중요기능 <feature>`. If they say it is not, run `ledger.sh 중요기능뺌 <feature>`.
 
+## When a cockpit item is already checked or fixed
+
+- When: the cockpit measures the folder or repository and still shows a problem that the user or you already checked or fixed. Example: the keys were replaced but "keys to replace" still shows.
+- How: call `ledger.sh 칸확인 <item> "<target>" "<how it was checked>"`. If it was wrong, take it back with `ledger.sh 칸확인취소 <item> "<target>"`.
+- Write the target exactly as the cockpit shows it (file path, procedure name). It applies to that one target only — writing `.env` does not close `.env.production`. If you checked several, write each one.
+- Items: 비밀값 (file) · 출시절차 (launch step) · 스토어연결 (애플 or 구글) · 넘긴가정 (assumption) · 표준 (feature) · 따라잡기 (item) · 컴퓨터 (메모리 · 저장공간 · 시뮬레이터 — that day only).
+- Rule: do not record anything you did not check. Say in the reason what you ran or looked at.
+
 ## Dedicated agents
 
 - `code-explorer`: use it when the answer needs wide reading of the code. It keeps the main conversation from filling up with file contents.

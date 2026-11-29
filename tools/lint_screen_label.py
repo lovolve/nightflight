@@ -84,7 +84,8 @@ def 전부() -> int:
             for b in 검사(칸):
                 bad.append(f"  ⛔ 「{칸}」 — {b}")
     led = _rows(st / "ledger.tsv")
-    끝 = [c[2] for c in led if len(c) > 2 and c[1] == "끝냄"]
+    끝정확 = {c[2] for c in led if len(c) > 3 and c[1] == "끝냄" and c[3] == "정확"}
+    끝 = [c[2] for c in led if len(c) > 2 and c[1] == "끝냄" and c[2] not in 끝정확]
     날 = {}
     for c in led:
         if len(c) > 2:
@@ -116,7 +117,7 @@ def 전부() -> int:
         키 = c[2]
         if c[1] == "영향":
             키 = (c[4].partition(":")[2].strip() if len(c) > 4 else "")
-        if c[1] == "남은것" and any(k in c[2] for k in 끝):
+        if c[1] == "남은것" and (c[2] in 끝정확 or any(k in c[2] for k in 끝)):
             continue
         t = 표.get(키)
         if not t or len(t) < 3 or not t[2]:

@@ -2,6 +2,15 @@
 """턴 끝에 적어 둔 조종석 안내를 다음 말을 받을 때 건넨다. bin/cockpit_next_message.sh 가 부른다."""
 import json, os, sys
 
+자동말머리 = ("<task-notification", "<system-reminder>", "[SYSTEM NOTIFICATION", "Another Claude session sent",
+            "<cross-session-message", "<side-sessions-event", "<ci-monitor-event")
+if sys.argv[1:] == ["--자동말"]:
+    try:
+        _말 = str(json.load(sys.stdin).get("prompt") or "").lstrip()
+    except (ValueError, AttributeError):
+        _말 = ""
+    print("1" if _말.startswith(자동말머리) else "")
+    sys.exit(0)
 if sys.argv[1:] in (["--폴더"], ["--대화"]):
     try:
         print(str(json.load(sys.stdin).get("cwd" if sys.argv[1] == "--폴더" else "session_id") or "").replace("\n", ""))
