@@ -62,6 +62,7 @@ case "$KIND" in
     else
       echo "    ✅ 확인: $HOW"
     fi
+    NF_STATE="$(dirname "$STATE")" python3 -I "$NF_PYDIR/../tools/open_items.py" 닿는일 "$LINE" 2>/dev/null || true
     ;;
 
   못함)
@@ -187,6 +188,17 @@ PYEOF
     LINE="$(printf '%s' "$LINE" | tr '\t\r\n' '   ' | python3 -I -c 'import sys; sys.stdout.write(sys.stdin.buffer.read().decode("utf-8","ignore")[:160])')"
     if ! awk -F'\t' '$2=="하는중"{f=1} END{exit !f}' "$STATE" 2>/dev/null; then
       echo "  ⛔ 지금 하는 일이 없습니다 — 먼저 ledger.sh 하는중 \"<하는 일>\" --화면 \"<그 말>\" 을 적으십시오." >&2
+      exit 1
+    fi
+    if printf '%s' "$LINE" | python3 -I -c '
+import re, sys
+t = sys.stdin.read()
+뒤 = t.split(" — ", 1)[1] if " — " in t else t
+뒤 = re.sub(r"\(?\d+\s*/\s*\d+\)?|\d+\s*(개|곳|줄|건|칸|가지)", " ", 뒤)
+뒤 = re.sub(r"(세부기능|기능|화면|항목|결정|문서|코드|소개|표|칸|글|에서|에|을|를|찾음|채웠습니다|읽음|모두|전부|총|약)", " ", 뒤)
+sys.exit(0 if re.search(r"[가-힣A-Za-z0-9]", 뒤) else 1)'; then :; else
+      echo "  ⛔ 수만 적었습니다 — 무엇을 찾았는지 이름을 적으십시오. 사용자는 준비 화면에서 이 줄로 가져온 내용을 봅니다." >&2
+      echo "     예: ledger.sh 찾음 \"기능 표를 채웠습니다(5/10) — 로그인 · 산책 기록 · 사진 올리기 · 알림 외 3개\"" >&2
       exit 1
     fi
     printf '%s\t찾음\t%s\t\t\t\n' "$(date '+%Y-%m-%d %H:%M')" "$LINE" >> "$STATE"
@@ -357,5 +369,6 @@ PYEOF
     fi
     printf '%s\t끝냄\t%s\t%s\t\n' "$(date +%F)" "$KEY" "${_nf_exact:+정확}" >> "$STATE"
     echo "  · 끝냈습니다: $KEY"
+    NF_STATE="$(dirname "$STATE")" python3 -I "$NF_PYDIR/../tools/open_items.py" 닿는일 "$(printf '%s\n' "$_nf_hits" | head -1)${_nf_hits:+ }$KEY" "" "남은 것" 2>/dev/null || true
     ;;
 esac

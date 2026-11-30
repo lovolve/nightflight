@@ -21,6 +21,8 @@ import sys
 from datetime import date
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 칸들 = ("비밀값", "출시절차", "스토어연결", "넘긴가정", "표준", "따라잡기", "컴퓨터")
 그날만 = ("컴퓨터",)
 빈근거 = ("안함", "안 함", "모름", "확인안함", "확인 안 함", "없음")
@@ -41,6 +43,9 @@ def 읽기(줄들) -> dict:
     오늘 = date.today().isoformat()
     out = {}
     for c in 줄들:
+        if len(c) > 3 and c[1] == "기준없이진행" and c[3].strip() == "표준" and c[2].strip():
+            out.setdefault("표준", {})[c[2].strip()] = {"근거": "표준 없이 진행: " + (c[4].strip() if len(c) > 4 else ""), "날": c[0][:10]}
+            continue
         if len(c) < 4 or c[1] not in ("칸확인", "칸확인취소"):
             continue
         칸, 대상 = c[2].strip(), c[3].strip()
@@ -53,6 +58,17 @@ def 읽기(줄들) -> dict:
             continue
         out.setdefault(칸, {})[대상] = {"근거": c[4].strip() if len(c) > 4 else "", "날": c[0][:10]}
     return {k: v for k, v in out.items() if v}
+
+
+def 같은대상(적은: str, 보이는: str) -> bool:
+    a, b = " ".join(str(적은 or "").split()), " ".join(str(보이는 or "").split())
+    if not a or not b:
+        return False
+    return a == b or (b.startswith(a) and b[len(a):][:2] in (" —", " ·", " ("))
+
+
+def 확인됨(d: dict, 칸: str, 대상: str) -> bool:
+    return any(같은대상(k, 대상) for k in (d.get(칸) or {}))
 
 
 def main(a) -> int:
@@ -89,7 +105,18 @@ def main(a) -> int:
         f.write("\t".join([date.today().isoformat(), "칸확인", 칸, 대상, 근거]) + "\n")
     print(f"  · 조종석 «{칸} · {대상}»을 확인한 것으로 적었습니다(근거: {근거})"
           + (" — 오늘만 듣습니다." if 칸 in 그날만 else "."))
+    _닿는일(f"{대상} {근거}", 대상, "출시 절차" if 칸 == "출시절차" else "")
     return 0
+
+
+def _닿는일(글: str, 뺄: str, 뺄종류: str = "") -> None:
+    try:
+        import open_items
+        open_items.main(["닿는일", 글, 뺄, 뺄종류])
+    except SystemExit:
+        pass
+    except Exception:
+        pass
 
 
 if __name__ == "__main__":

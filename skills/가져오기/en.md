@@ -25,7 +25,8 @@ Do not limit it to the first conversation. An app that had records before this f
 **Tell the user before you start:**
 - "I will read what you have built so far and fill in the plan, design and screen tables. This happens only once and takes a few minutes. More screens and features take longer."
 - At the start, record `ledger.sh 하는중 "<reading what you built and filling the tables>" --화면 "<same words>" --예상 "3–10 min"`.
-- After each table, report one line, for example "Plan table filled (3/10) — 9 items, from the intro text." Record the same line with `ledger.sh 찾음 "<that line>"`. The user must be able to tell "still working" from "stopped".
+- After each table, report one line that names what you found, for example "Feature table filled (5/10) — Login · Walk log · Photo upload · Alerts and 3 more." Record the same line with `ledger.sh 찾음 "<that line>"`. The user must be able to tell "still working" from "stopped" and see what was imported.
+- Do not write counts only ("12 features · 8 screens"). Name what you found; if there are many, name about five and add "and N more". The record command rejects count-only lines.
 - Each time, run `ledger.sh 조종석지금` and upload what it prints, so the cockpit fills table by table (if there is no cockpit, the command only says so).
 - **Write each table with one command.** Calling once per item makes the AI re-read the whole conversation each time, which uses a lot of usage.
   1. Put that table's records in one file: one command per line, fields separated by tabs (start with the command name, without `ledger.sh`). Keep empty fields as two tabs.

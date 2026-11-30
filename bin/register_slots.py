@@ -40,6 +40,9 @@ else:
     if bid and (bid == 무료 or bid in 앱들):
         print(말("  이 제품은 이미 제품등록돼 있습니다(" + ("무료 제품" if bid == 무료 else "플랜") + ").",
                  "  This product already has a product slot (" + ("free slot" if bid == 무료 else "plan") + ")."))
+    elif d.get("로그인필요") is True and not 무료 and not d.get("있나"):
+        print(말("  야간비행 무료 1년은 가입한 계정으로 씁니다. 설계 단계부터는 로그인이 필요합니다. 아이디어 · 검증 단계는 그대로 쓰실 수 있습니다. «야간비행 로그인»이라고 말씀하시면 구글·애플 계정으로 가입하실 수 있고, 카드 정보는 받지 않습니다.",
+                 "  Nightflight's free year comes with an account. From Design on, you need to sign in. Plan and Validate still work. Say “Nightflight login” to sign up with Google or Apple — we never ask for a card."))
     elif not 무료 and 끝 and 끝 < 오늘 and not d.get("있나"):
         print(말("  계정의 무료 1년이 끝났습니다(" + 끝 + "). 설계 단계부터는 이용권이 필요합니다. " + nf_paths.결제말(False) + " · 이미 사셨으면 «야간비행 로그인»이라고 말씀하십시오.",
                  "  Your account's free year ended on " + 끝 + ". From Design on, you need a plan. " + nf_paths.결제말(True) + " · If you already bought one, say “Nightflight login”."))
@@ -60,7 +63,7 @@ else:
                  "  ⚠️ All %d product slots on your plan are in use (free: %s · paid: %s)." % (int(칸) + 1, 보임(무료), _쓴것)))
         print(말("     아이디어 · 검증 단계는 그대로 쓰실 수 있습니다. 제품등록은 설계 단계부터라, 그때 이 제품도 1개가 됩니다.",
                  "     Plan and Validate still work. Slots count from Design, so this product will need one then."))
-        플러스 = d.get("등급") == "헤비" or int(칸) >= 14
+        플러스 = d.get("등급") == "헤비" or int(칸) > 2
         if 플러스:
             print(말("     다른 제품의 제품등록을 푸시면 그 자리가 바로 돌아옵니다(같은 제품을 다시 넣는 것은 30일 뒤입니다).",
                      "     Free another product's slot to get it back right away (the same product can take a slot again after 30 days)."))

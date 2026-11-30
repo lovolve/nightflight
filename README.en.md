@@ -101,7 +101,7 @@ support@lovolve.app
 
 | Folder | What |
 |---|---|
-| `hooks/` | Registers thirteen automatic checks. Seven use common event names (so far confirmed only in Claude Code): conversation start (picking up records) · three when you send a message (word list · listening for cleanup requests · handing over cockpit notes) · after a file is edited (repeated-edit warning) · two at the end of each turn (checks · cockpit). Six run only in Claude Code (`hooks/claude_only.json`): three at conversation start (how to use tools · Claude version notice · starting the cockpit) · two when you send a message (feature tips · reopening the cockpit) · a notice when input is needed. |
+| `hooks/` | Registers fourteen automatic checks. Seven use common event names (so far confirmed only in Claude Code): conversation start (picking up records) · three when you send a message (word list · listening for cleanup requests · handing over cockpit notes) · after a file is edited (repeated-edit warning) · two at the end of each turn (checks · cockpit). Seven run only in Claude Code (`hooks/claude_only.json`): one before a command runs (runs Nightflight's own record commands without asking — consent and send-to-server commands still ask) · three at conversation start (how to use tools · Claude version notice · starting the cockpit) · two when you send a message (feature tips · reopening the cockpit) · a notice when input is needed. |
 | `bin/` | The scripts the automatic checks call, and the record tool (`ledger.sh`). |
 | `tools/` | The checks. They run at the end of every turn. |
 | `skills/` | The nine stage skills, the sign-in and pass skill, and the import skill that fills in records for a product you were already building. |

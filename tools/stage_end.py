@@ -147,7 +147,9 @@ def 조건(idx, lp=None):
                 import dependencies, standards
                 연결 = set(dependencies.연결된기능(lp))
                 st = standards.compute(lp).get("기능별") or {}
-                표준 = [f for f in 개발 if any(standards.완성(x) for x in st.get(f, []))]
+                import cell_ack
+                _우회 = cell_ack.읽기(_줄들(lp)).get("표준", {})
+                표준 = [f for f in 개발 if f in _우회 or any(standards.완성(x) for x in st.get(f, []))]
                 out.append({"이름": "기능마다 표준방식 확인", "됨": len(표준) == len(개발), "지금": "%d/%d" % (len(표준), len(개발))})
                 out.append({"이름": "기능 사이 연결", "됨": not (set(개발) - 연결), "지금": "%d/%d" % (len(set(개발) & 연결), len(개발))})
                 import failure_plan
@@ -189,7 +191,7 @@ def 넘기(목표이름, 이유="", lp=None, 적기=False):
         print("     프로젝트가 따로 쓰는 이름이면 먼저 ledger.sh 단계연결 \"<이름>\" <0~8> 로 이으십시오.", file=sys.stderr)
         return 2
     cur = 지금(lp)
-    if cur is None or to <= cur or (cur >= 6 and to >= 6) or 첫가져오기(lp):
+    if cur is None or to <= cur or (cur >= 7 and to >= 7) or 첫가져오기(lp):
         return 0
     안됨 = [(cur, x) for x in 조건(cur, lp) if not x["됨"]]
     for k in range(cur + 1, to):
@@ -210,7 +212,7 @@ def 넘기(목표이름, 이유="", lp=None, 적기=False):
     print("  ⛔ %s 단계에서 %s 단계로 가기 전에 끝나지 않은 것이 있습니다:" % (단계들[cur], 단계들[to]), file=sys.stderr)
     for k, x in 안됨:
         print("     · %s — %s (%s)" % (단계들[k], x["이름"], x.get("지금", "")), file=sys.stderr)
-    print("     [모델] 다음 단계로 가지 말고 위의 남은 것부터 하십시오. «%s 단계에 남은 것이 있어 그것부터 하겠습니다» 한 줄을 말하고 바로 시작합니다. 물을 것이 있으면 한 번에 하나씩 묻습니다." % 단계들[cur], file=sys.stderr)
+    print("     [모델] 다음 단계로 가지 말고 위의 남은 것부터 하십시오. «%s 단계에 남은 것이 있어 그것부터 하겠습니다» 한 줄을 말하고 바로 시작합니다. 물을 것이 있으면 서로 기대지 않는 것끼리 선택형 질문 도구 한 번에 묶어 묻습니다." % 단계들[cur], file=sys.stderr)
     print("     [모델] 사용자가 남은 것을 두고 넘어가자고 직접 말했을 때만 끝에 --이유 \"<사용자가 말한 까닭>\" 를 붙여 다시 부르십시오.", file=sys.stderr)
     return 1
 

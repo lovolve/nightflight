@@ -124,7 +124,7 @@ stage = label_to_idx(stage_label, SMAP)
 blocks = [r for r in rows if r[1] == "막음"]
 handled, card = [], None
 for d, k, what, why, pre, topic, bound in rows:
-    if k in ("결정", "끝냄"): card = None
+    if k in ("결정", "끝냄", "앱설정"): card = None
     if k == "카드":
         handled = [x for x in (pre or "").split("\x1e") if x.strip()]
         card = {"what": what, "why": why}
@@ -235,7 +235,8 @@ for _r in reverted:
     if _r["what"] in _FEED:
         _r["항목"], _r["값"], _r["조건"] = _FEED[_r["what"]]
 
-_end = {r[2]: r[0] for r in rows if r[1] == "기다림끝"}
+_end = {r[2]: r[0] for r in rows if r[1] == "기다림끝" and r[3] != "정확"}
+_end_exact = {r[2]: r[0] for r in rows if r[1] == "기다림끝" and r[3] == "정확"}
 _asked = {r[2]: r[0] for r in rows if r[1] == "문의권함"}
 def _hit(dic, what):
     return next((v for kk, v in dic.items() if kk in what or what in kk), None)
@@ -244,7 +245,7 @@ for r in rows:
     if r[1] != "기다림": continue
     what, usual, mx = r[2], r[3], r[4]
     mxn = int(mx) if str(mx).isdigit() else None
-    done_at = _hit(_end, what)
+    done_at = _end_exact.get(what) or _hit(_end, what)
     if done_at:
         waited.append({"what": what, "from": r[0], "to": done_at,
                        "days": _days(r[0], done_at), "usual": usual, "max": mxn})

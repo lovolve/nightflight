@@ -65,6 +65,18 @@
           }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/bin/py_hook.sh self_allow.py",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   },
   "modules": [

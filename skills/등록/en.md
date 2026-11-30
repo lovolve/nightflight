@@ -16,7 +16,7 @@ Text values you pass to `ledger.sh` commands are written in English. The Korean 
 
 - The command creates the records location in this folder and writes a "registered" line. If the folder is already registered, tell the user only that.
 - If every product slot in the user's plan is used, or the account's free product is already a different product, the command prints a notice and the plan page address. Relay it as printed.
-  Product slots apply from the Design phase onward: one free product plus the paid slots of the plan (Lite 2, Plus 14). The idea and Validate phases keep working when all product slots are used.
+  Product slots apply from the Design phase onward: one free product plus the paid slots of the plan (Lite 2, Plus 9). The idea and Validate phases keep working when all product slots are used.
 - If the open folder is not a product folder (home, Desktop, Documents, Downloads, and similar), the command does not register. It prints the "create a new folder" procedure instead. Follow that procedure exactly: ask for a name, create the folder, register that folder, move the conversation there.
 - At the end of the output is a list of prescribed tasks. Follow it immediately, in this order: Diagnose; then, if the product already exists, import; if the product is new, propose a Plan; then build the cockpit at the end of the turn.
 

@@ -58,7 +58,9 @@ def compute(ledger=None):
 
     개발 = [f.get("기능") for f in ((표.get("4") or {}).get("기능들") or []) if f.get("기능")]
     기능별 = st.get("기능별") or {}
-    표준있음 = [f for f in 개발 if any(standards.완성(x) for x in 기능별.get(f, []))]
+    import cell_ack
+    _우회 = cell_ack.읽기(줄).get("표준", {})
+    표준있음 = [f for f in 개발 if f in _우회 or any(standards.완성(x) for x in 기능별.get(f, []))]
     실패있음 = [f for f in 개발 if any(standards.완성(x) and not str(x.get("실패", "")).startswith("없음")
                                     for x in 기능별.get(f, []))]
     검증수 = sum(1 for c in 줄 if len(c) > 1 and c[1] == "검증") + sum(

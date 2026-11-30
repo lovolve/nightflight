@@ -179,6 +179,7 @@ run_dev lint_screen_words.py   "화면에 목록에 없는 새 말이 생겼나"
 run_dev lint_shell_hangul.py   "셸에 한글 변수 이름이 있나"                   -
 run_dev lint_python_isolated.py "파이썬을 글로 넘길 때 열린 폴더를 끊었나"      -
 run_dev lint_shell_backtick.py  "찍는 글 안에 백틱이 있나(배시가 돌린다)"      -
+run_dev lint_shell_rm.py        "지우는 대상이 변수 바로 뒤의 /인가(비면 루트다)"  -
 run_dev lint_old_python.py      "맥 기본 파이썬에서 돌 때 죽지 않나"            -
 run_dev lint_shell_python.py    "셸 안에 파이썬이 늘지 않았나(도구가 안 닿는다)"  -
 run_dev lint_ledger_schema.py   "기록 칸의 정의가 적는 쪽과 맞나"              -

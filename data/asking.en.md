@@ -28,6 +28,8 @@ Do not ask these:
 - "Shall I proceed?" Showing the plan is how the user approves.
 - A question padded with an obviously wrong option.
 - A question whose options all remove something.
+- A question that confirms a fact you can read from code, settings, or documents (product name, where it is sold, whether it charges, which services it uses). Read it, record it, and say in one line what you recorded and where you read it. The user corrects it if it is wrong. Ask only when there is nothing to read.
+- A question that makes up product descriptions (one-line intro, who it is for, what problem) and asks the user to pick one. For an existing product, copy the store description, landing page, or first line of the README as it is, and say in one line where it came from. Change it if the user asks. Only when no such text exists, ask "Please describe it in one line" and let the user write it.
 
 ## 3. Ask with a choice screen
 

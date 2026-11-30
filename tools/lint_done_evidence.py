@@ -62,7 +62,10 @@ def 완료부름(cmd: str) -> list[tuple[str, str, str]]:
             continue
         기능, 세부, 상태 = w[i + 1], w[i + 2], w[i + 3]
         if 상태 == "완료":
-            out.append((기능, 세부, " ".join(w[i + 4:])))
+            꼬리 = next((k for k, x in enumerate(w[i + 4:]) if x in ("|", "|&", ">", ">>", "2>&1", "2>/dev/null", ">/dev/null", "&")
+                       or re.match(r"^\d?>", x)), None)
+            how = w[i + 4:] if 꼬리 is None else w[i + 4:i + 4 + 꼬리]
+            out.append((기능, 세부, " ".join(how)))
     return out
 
 
@@ -99,7 +102,7 @@ def main() -> int:
     print()
     print("   ① 적은 방법대로 지금 돌려 보십시오(시험 · 화면 · 빌드).")
     print('   ② 돌리지 않았으면 ledger.sh 세부상태 <기능> <세부> "확인 필요" "확인 안 함" 으로 고치십시오.')
-    print("   ③ 다른 대화에서 확인했으면 확인 방법에 그 근거(날짜 · 결과)를 적으십시오.")
+    print("   ③ 다른 대화에서 확인했으면 확인 방법에 그 근거(어느 대화 · 날짜 · 결과)를 적으십시오 — 이 알림은 사람이 보도록 그대로 남습니다.")
     print("   ⭐ 랜딩은 «AI가 완료라 해도 검증 안 한 항목은 «확인 안 함»으로 표시»한다고 약속합니다.")
     return 1
 

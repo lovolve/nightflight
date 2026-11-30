@@ -33,8 +33,14 @@ case "$KIND" in
       echo "  ⭐ 지난 앱에서 들은 것이 있어 **그만큼은 여쭙지 않습니다** — 「이어받기」로 보십시오."
       echo
     fi
-    echo "── 사용자에게 이렇게 여쭙니다 (한 번에 다 묻지 않습니다) ──"
-    echo "  [모델] 글로 묻지 말고 선택형 질문 도구로 하나씩 물으십시오(클로드 코드는 AskUserQuestion · 묶음 이름표 12자 · 선택지 2~4개 · «아직 모르겠다» 넣기). 도구가 없을 때만 번호 목록으로 묻습니다(data/asking.md 3번)."
+    echo "── 사용자에게 이렇게 여쭙니다 (이미 적힌 칸은 묻지 않습니다) ──"
+    _nf_have="$(awk -F'\t' '$2=="앱설정" && $3!="" && $4!="" { v[$3]=$4; s[$3]=$5 }
+      END { m["플랫폼"]="①"; m["앱이름"]="③-1"; m["만들것"]="③"; m["돈받기"]="④"; m["붙일서비스"]="④-1"
+            for (k in m) if (k in v) printf "%s %s «%s»(%s) · ", m[k], k, v[k], (s[k]==""?"적힘":s[k]) }' "$STATE" 2>/dev/null)"
+    if [ -n "$_nf_have" ]; then
+      echo "  [모델] 이미 적힌 칸 — ${_nf_have% · } — 이 번호의 질문은 묻지 말고, 적힌 값과 어디서 읽었는지를 한 줄로 알리십시오."
+    fi
+    echo "  [모델] 글로 묻지 말고 선택형 질문 도구로 묻되, 서로 기대지 않는 질문은 한 번에 묶어(4개까지) 물으십시오(2026-11-30 — 화면이 네 번 쪼개졌다 · 클로드 코드는 AskUserQuestion · 묶음 이름표 12자 · 선택지 2~4개 · «아직 모르겠다» 넣기). 도구가 없을 때만 번호 목록으로 묻습니다(data/asking.md 3번)."
     echo
     echo "  ① 어디에 내실 겁니까?  iPhone 앱 · 안드로이드 앱 · 웹사이트 · 플러그인 · 맥 앱 · 윈도우 앱 · 게임 상점 — 여럿도 됩니다"
     echo "       iPhone 이면 맥과 개발 도구가 필요하고 애플에 연 14만원이 듭니다"
@@ -46,6 +52,7 @@ case "$KIND" in
     echo "       계정을 만든 날도 알려 주시면 좋습니다 — 날짜 하나로 14일이 사라지거나 생깁니다"
     echo
     echo "  ③ 무엇을 만들고 싶으십니까? 한 줄로 말씀해 주십시오"
+    echo "  [모델] 이미 만든 제품이면 ③은 묻지 말고 스토어 설명 · 랜딩 · README 첫 줄을 그대로 옮겨 적고 어디서 옮겼는지 알리십시오. 그런 글이 없을 때만 묻고, 선택지를 지어내지 말고 사용자가 직접 쓰게 하십시오."
     echo
     echo "  ③-1 그 앱을 무엇이라고 부르실 겁니까?  아직 안 정하셨으면 「없음」이라고 해 주십시오"
     echo "       나중에 기록을 저희에게 보내실 때, **그 이름이 든 줄을 제가 빼 드립니다**"
@@ -273,14 +280,26 @@ PYEOF
     KEY="${2:?무엇이 왔나 — «기다리는 일»의 일부 글자}"
     [ -f "$STATE" ] && awk -F'\t' -v k="$KEY" '$2=="기다림" && index($3,k){f=1} END{exit !f}' "$STATE" \
       || { echo "  「$KEY」이 들어간 «기다리는 일»을 못 찾았습니다." >&2; exit 1; }
-    printf '%s\t기다림끝\t%s\t\t\t\n' "$(date +%F)" "$KEY" >> "$STATE"
+    _nf_wh="$(awk -F'\t' -v k="$KEY" '
+      $2=="기다림끝" { e[++n]=$3; next }
+      $2=="기다림" { w[++m]=$3 }
+      END { for (i=1;i<=m;i++) { if (!index(w[i],k)) continue; c=0; for (j=1;j<=n;j++) if (e[j]!="" && (index(w[i],e[j]) || index(e[j],w[i]))) c=1; if (!c) print w[i] } }' "$STATE" 2>/dev/null)"
+    if [ "$(printf '%s\n' "$_nf_wh" | grep -c .)" -gt 1 ] && ! printf '%s\n' "$_nf_wh" | grep -qxF -- "$KEY"; then
+      echo "  ⛔ 「$KEY」이 든 «기다리는 일»이 여럿이라 닫지 않았습니다 — 온 것 하나의 이름을 그대로 적으십시오:" >&2
+      printf '%s\n' "$_nf_wh" | cut -c1-120 | sed 's/^/     · /' >&2
+      exit 1
+    fi
+    _nf_ex=""; awk -F'\t' -v k="$KEY" '$2=="기다림" && $3==k{f=1} END{exit !f}' "$STATE" 2>/dev/null && _nf_ex="정확"
+    printf '%s\t기다림끝\t%s\t%s\t\t\n' "$(date +%F)" "$KEY" "$_nf_ex" >> "$STATE"
     echo "  · 왔습니다: $KEY"
+    NF_STATE="$(dirname "$STATE")" python3 -I "$NF_PYDIR/../tools/open_items.py" 닿는일 "$KEY" "" "기다리는 신청" 2>/dev/null || true
     ;;
 
   풀림)
     KEY="${2:?어느 검사 — 일부 글자}"
     printf '%s\t풀림\t%s\t\t\n' "$(date +%F)" "$KEY" >> "$STATE"
     echo "  · 이제 돕니다: $KEY"
+    NF_STATE="$(dirname "$STATE")" python3 -I "$NF_PYDIR/../tools/open_items.py" 닿는일 "$KEY" "" "방법 찾는 중" 2>/dev/null || true
     ;;
 
   없어짐)

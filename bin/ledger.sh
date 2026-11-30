@@ -199,6 +199,8 @@ case "$KIND" in
   칸확인) NF_STATE="$NF_STATE" python3 -I "$NF_PYDIR/../tools/cell_ack.py" 적기 "${@:2}" ;;
   칸확인취소) NF_STATE="$NF_STATE" python3 -I "$NF_PYDIR/../tools/cell_ack.py" 취소 "${@:2}" ;;
   칸확인목록) NF_STATE="$NF_STATE" python3 -I "$NF_PYDIR/../tools/cell_ack.py" 목록 ;;
+  닿는일) NF_STATE="$NF_STATE" python3 -I "$NF_PYDIR/../tools/open_items.py" 닿는일 "${@:2}" ;;
+  열린일) NF_STATE="$NF_STATE" python3 -I "$NF_PYDIR/../tools/open_items.py" 열린일 "${@:2}" ;;
   테스트깔기) NF_STATE="$NF_STATE" python3 -I "$NF_PYDIR/../tools/retest.py" ;;
   짝파일|짝확인|짝목록) NF_LEDGER="$STATE" python3 -I "$NF_PYDIR/../tools/file_pairs.py" "$1" "${@:2}" ;;
   개인정보초안) python3 -I "$NF_PYDIR/../tools/privacy_draft.py" "${NF_ROOT:-$PWD}" ;;

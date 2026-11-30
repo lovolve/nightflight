@@ -161,6 +161,28 @@ def sys_path(state, name: str, read: bool = False) -> Path:
     return 새
 
 
+def _시험사본(p: Path) -> Path:
+    if not os.environ.get("NF_IN_TEST"):
+        return p
+    if (str(Path(p).resolve()) + "/").startswith(("/var/folders/", "/private/var/folders/", "/tmp/", "/private/tmp/")):
+        return p
+    import shutil
+    import time
+    임시 = (os.environ.get("TMPDIR") or "/tmp").rstrip("/")
+    사본 = Path(임시) / ("nf-실제기록사본" + str(p).replace("/", "_"))
+    if not 사본.is_dir():
+        if p.is_dir():
+            shutil.copytree(p, 사본, ignore=shutil.ignore_patterns("worktrees"), dirs_exist_ok=True)
+        else:
+            사본.mkdir(parents=True, exist_ok=True)
+    try:
+        with open(Path(임시) / "실제기록닿음.tsv", "a", encoding="utf-8") as f:
+            f.write("%s\t%s\tpython\n" % (time.strftime("%H:%M:%S"), p))
+    except OSError:
+        pass
+    return 사본
+
+
 def state_dir(create: bool = False) -> Path:
     r = root()
     for d in _DIRS:
@@ -169,10 +191,12 @@ def state_dir(create: bool = False) -> Path:
             l = _위험한링크(p)
             if l is not None:
                 _멈춤(l, r)
-            return p
+            return _시험사본(p)
     p = r / _DIRS[0]
     if p.is_symlink():
         _멈춤(p, r)
+    if os.environ.get("NF_IN_TEST"):
+        return _시험사본(p)
     if create:
         p.mkdir(parents=True, exist_ok=True)
         _git에서뺀다(p)

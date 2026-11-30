@@ -132,6 +132,10 @@ def _칸바뀐때(뿌리: Path) -> float:
     return 늦음
 
 
+def _판지문(판) -> str:
+    return hashlib.sha1(json.dumps(판, ensure_ascii=False, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:16]
+
+
 def _기록바뀐때(뿌리: Path) -> float:
     집 = cockpit_file.기록집(뿌리)
     늦음 = 0.0
@@ -149,13 +153,15 @@ def 만든다(뿌리: Path, 자리: int):
     기록도구 = 여기 / "ledger.sh"
     받는이름 = {"127.0.0.1:%d" % 자리, "localhost:%d" % 자리}
     상태 = {"마지막": time.time(), "짓는중": False, "지은때": 0.0, "본때": 0.0}
+    다시짓기초 = float(os.environ.get("NF_COCKPIT_REBUILD_SEC") or 60)
     짓기잠금 = threading.Lock()
 
     def 칸다시():
         with 짓기잠금:
             if 상태["짓는중"] or time.time() - 상태["지은때"] < 5:
                 return
-            if _기록바뀐때(뿌리) <= _칸바뀐때(뿌리):
+            칸때 = _칸바뀐때(뿌리)
+            if _기록바뀐때(뿌리) <= 칸때 and time.time() - 칸때 < 다시짓기초:
                 return
             상태["짓는중"] = True
 
@@ -208,7 +214,8 @@ def 만든다(뿌리: Path, 자리: int):
             if 길 == "/board.json":
                 상태["본때"] = time.time()
                 칸다시()
-                return self._제이슨(200, {"판": cockpit_file.판모으기(뿌리), "바뀐때": _칸바뀐때(뿌리)})
+                판 = cockpit_file.판모으기(뿌리)
+                return self._제이슨(200, {"판": 판, "바뀐때": _판지문(판)})
             if 길 in ("/", "/cockpit.html"):
                 상태["본때"] = time.time()
                 try:
@@ -220,8 +227,9 @@ def 만든다(뿌리: Path, 자리: int):
                 글 = cockpit_file.원본글()
                 if 글 is None:
                     return self._보냄(500, "조종석 원본을 못 찾았습니다.".encode("utf-8"), "text/plain; charset=utf-8")
-                덧 = '<script>window.야간비행서버=' + json.dumps({"열쇠": 열쇠, "바뀐때": _칸바뀐때(뿌리)}) + ';</script>\n'
-                return self._보냄(200, cockpit_file.쪽짓기(글, cockpit_file.판모으기(뿌리), 덧).encode("utf-8"), "text/html; charset=utf-8")
+                판 = cockpit_file.판모으기(뿌리)
+                덧 = '<script>window.야간비행서버=' + json.dumps({"열쇠": 열쇠, "바뀐때": _판지문(판)}) + ';</script>\n'
+                return self._보냄(200, cockpit_file.쪽짓기(글, 판, 덧).encode("utf-8"), "text/html; charset=utf-8")
             return self._보냄(404, b"", "text/plain")
 
         def do_POST(self):
@@ -266,7 +274,7 @@ def 만든다(뿌리: Path, 자리: int):
             finally:
                 상태["지은때"] = time.time()
                 상태["짓는중"] = False
-            return self._제이슨(200, {"됨": True, "바뀐때": _칸바뀐때(뿌리)})
+            return self._제이슨(200, {"됨": True, "바뀐때": _판지문(cockpit_file.판모으기(뿌리))})
 
     서버 = ThreadingHTTPServer(("127.0.0.1", 자리), 처리)
     서버.daemon_threads = True

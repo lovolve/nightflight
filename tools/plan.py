@@ -478,6 +478,12 @@ def 세부상태(기능, 세부, 상태, 이름표="", 사용자가눌렀다=Fal
             with open(lp, "a", encoding="utf-8") as f:
                 f.write("\t".join([date.today().isoformat(), "세부확인", "", 이름표, "", "", f"{기능} › {세부}"]) + "\n")
     print(f"  · {기능} / {세부} → {상태}" + (f" ({이름표})" if 이름표 else ""))
+    if 상태 == "완료" and not 낮춤:
+        try:
+            import open_items
+            open_items.main(["닿는일", f"{기능} {세부} {이름표}", f"{기능} › {세부}", "설계표"])
+        except (SystemExit, Exception):
+            pass
     if 낮춤:
         print(("  ⚠️ 「" + 준말 + "」은 직접 확인한 것이 아니라서" if 준말 else "  ⚠️ 무엇으로 확인했는지가 없어")
               + " 「완료」가 아니라 「확인 필요 · 확인 안 함」으로 적었습니다.\n"

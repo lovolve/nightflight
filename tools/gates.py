@@ -291,11 +291,38 @@ def 사람말(d: dict) -> list:
     return out
 
 
+def _끝낸절차빼기(d: dict, state) -> int:
+    if not state or not os.path.exists(state):
+        return 0
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    try:
+        import cell_ack
+    except ImportError:
+        return 0
+    줄들 = [l.rstrip("\n").split("\t") for l in open(state, encoding="utf-8") if "\t" in l]
+    확인 = cell_ack.읽기(줄들)
+    끝글자 = [c[2] for c in 줄들 if len(c) > 2 and c[1] == "기다림끝" and c[2].strip() and not (len(c) > 3 and c[3] == "정확")]
+    끝정확 = {c[2] for c in 줄들 if len(c) > 3 and c[1] == "기다림끝" and c[3] == "정확"}
+    끝 = [c[2] for c in 줄들 if len(c) > 2 and c[1] == "기다림" and c[2].strip() and (c[2] in 끝정확 or any(k in c[2] or c[2] in k for k in 끝글자))]
+    def 끝남(g):
+        n = g.get("이름", "")
+        return cell_ack.확인됨(확인, "출시절차", n) or any(k in n or n in k for k in 끝)
+    뺀 = set()
+    for k in ("걸림", "모름", "오늘신청", "날짜없음", "제출뒤"):
+        if isinstance(d.get(k), list):
+            뺀 |= {g.get("이름") for g in d[k] if 끝남(g)}
+            d[k] = [g for g in d[k] if not 끝남(g)]
+    return len(뺀)
+
+
 if __name__ == "__main__":
     import json
     d = compute(os.environ.get("STATE"), os.environ.get("PERSON"))
     if "--json" in sys.argv:
         print(json.dumps(d, ensure_ascii=False, indent=1))
     else:
+        뺀 = _끝낸절차빼기(d, os.environ.get("STATE"))
         for line in 사람말(d):
             print(line)
+        if 뺀:
+            print(f"  · 끝냈다고 적은 절차 {뺀}개는 뺐습니다.")

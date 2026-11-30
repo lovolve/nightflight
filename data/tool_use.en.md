@@ -52,6 +52,8 @@ Use these only when the tool exists in Claude Code. If it does not, skip it and 
 - Write the target exactly as the cockpit shows it (file path, procedure name). It applies to that one target only — writing `.env` does not close `.env.production`. If you checked several, write each one.
 - Items: 비밀값 (file) · 출시절차 (launch step) · 스토어연결 (애플 or 구글) · 넘긴가정 (assumption) · 표준 (feature) · 따라잡기 (item) · 컴퓨터 (메모리 · 저장공간 · 시뮬레이터 — that day only).
 - Rule: do not record anything you did not check. Say in the reason what you ran or looked at.
+- If you do not know which record closes a cockpit item, call `ledger.sh 열린일 "<cockpit item name>"`. It shows the command that closes that item (open task · launch step · design table · pending application · stuck item).
+- After 끝냄 · 됐다 · 칸확인 · 세부상태 완료 · 기다림끝 · 풀림, the tool lists other open items that look like the same work, with the command that closes each. Run that command if it is the same work. Otherwise leave it.
 
 ## Dedicated agents
 

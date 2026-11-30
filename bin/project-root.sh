@@ -112,6 +112,22 @@ if [ -d "$NF_ROOT/.nightflight" ]; then NF_STATE="$NF_ROOT/.nightflight"
 elif [ -f "$NF_ROOT/.claude/ledger.tsv" ]; then NF_STATE="$NF_ROOT/.claude"
 fi
 [ -n "$NF_STATE" ] || NF_STATE="$NF_ROOT/.nightflight"
+if [ -n "${NF_IN_TEST:-}" ]; then
+  _nf_tr="$(cd "$NF_ROOT" 2>/dev/null && pwd -P)"
+  case "$_nf_tr/" in
+    /var/folders/*|/private/var/folders/*|/tmp/*|/private/tmp/*) : ;;
+    *) _nf_tmp="${TMPDIR:-/tmp}"; _nf_tmp="${_nf_tmp%/}"
+       _nf_cp="$_nf_tmp/nf-실제기록사본$(printf '%s' "$NF_STATE" | tr '/' '_')"
+       if [ ! -d "$_nf_cp" ]; then
+         mkdir -p "$_nf_cp"
+         [ -d "$NF_STATE" ] && rsync -a --exclude worktrees "$NF_STATE/" "$_nf_cp/" 2>/dev/null
+       fi
+       printf '%s\t%s\t%s\n' "$(date '+%H:%M:%S')" "$NF_STATE" "${0##*/} ${1:-}" >> "$_nf_tmp/실제기록닿음.tsv" 2>/dev/null
+       NF_STATE="$_nf_cp"; export NF_TEST_REAL_COPY=1
+       unset _nf_tmp _nf_cp ;;
+  esac
+  unset _nf_tr
+fi
 NF_SYS="$NF_STATE/internal"
 NF_SYS_FILES="board.url board.sent board.page board.machine board.notified board.create_asked board_page.html redteam_suggested.tsv prescriptions_received.tsv new_product_notice.tsv corrected_lines.tsv import.tsv repeat-guard.tsv repeat-guard-said.tsv resources-said independent_checks.tsv independent_retro.done checks"
 _nf_plug="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." 2>/dev/null && pwd -P)"

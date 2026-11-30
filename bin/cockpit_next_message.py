@@ -19,8 +19,10 @@ if sys.argv[1:] in (["--폴더"], ["--대화"]):
     sys.exit(0)
 파일 = sys.stdin.read().strip()
 _칸주소 = os.environ.get("NF_PANE_ADDR", "")
-_칸글 = ("조종석 칸이 지금 화면에 안 보입니다. 답하기 전에 mcp__Claude_Browser__preview_start 를 url «%s» 로 한 번 부르고, "
-        "이어서 mcp__ccd_view__show_pane 을 pane «preview» 로 부르십시오(안 불러온 도구면 ToolSearch 로 먼저 부릅니다). "
+_칸글 = ("조종석 칸이 안 보일 수 있습니다. 답하기 전에 먼저 mcp__Claude_Browser__tabs_context 를 부르십시오(안 불러온 도구면 ToolSearch 로 먼저 부릅니다). "
+        "주소 «%s» 의 탭이 있고 칸이 보이는 중이면(displayed) 아무것도 하지 마십시오. "
+        "탭은 있는데 칸이 숨어 있으면(hidden) mcp__ccd_view__show_pane 을 pane «preview» 로만 부르십시오. "
+        "그 주소의 탭이 없을 때만 mcp__Claude_Browser__preview_start 를 그 url 로 한 번 부르고 이어서 show_pane 을 부르십시오. "
         "사용자에게 따로 알리지 마십시오. 화면을 찍지 마십시오. 아티팩트로 만들지 마십시오." % _칸주소) \
     if _칸주소.startswith("http://127.0.0.1:") else ""
 try:
