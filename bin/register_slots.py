@@ -29,7 +29,7 @@ else:
     import datetime as _dt
     def _한국날(v):
         try:
-            t = _dt.datetime.fromisoformat(str(v).replace("Z", "+00:00"))
+            t = nf_paths.시각읽기(v)
             return (t + _dt.timedelta(hours=9)).strftime("%Y-%m-%d") if t.tzinfo else str(v)[:10]
         except (ValueError, TypeError):
             return ""

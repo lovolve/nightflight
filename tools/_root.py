@@ -33,18 +33,21 @@ def _등록된곳(r: Path) -> Path:
         return r
     if not 등록:
         return r
+    import unicodedata as _u
+    def _같은꼴(p):
+        return _u.normalize("NFC", str(p))
     실제 = {}
     for e in 등록:
         try:
             if Path(e).is_dir():
-                실제.setdefault(Path(e).resolve(), Path(e).resolve())
+                실제.setdefault(_같은꼴(Path(e).resolve()), Path(e).resolve())
         except OSError:
             continue
     집 = Path.home().resolve()
     후보 = [r] + [p for p in _위들(r, 집)] + [_git맨위(r)]
     for 원함 in 후보:
-        if 원함 is not None and 원함 in 실제:
-            return 실제[원함]
+        if 원함 is not None and _같은꼴(원함) in 실제:
+            return 실제[_같은꼴(원함)]
     return r
 
 

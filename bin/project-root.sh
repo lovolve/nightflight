@@ -86,6 +86,14 @@ $_nf_up"
   done
   _nf_cands="$_nf_cands
 $_nf_r2"
+  if printf '%s%s' "$_nf_cands" "$_nf_regs" | LC_ALL=C grep -q '[^ -~[:space:]]'; then
+    _nf_o="$(printf '%s' "$_nf_cands" | python3 -I -c 'import sys, unicodedata as u; sys.stdout.write(u.normalize("NFC", sys.stdin.read()))' 2>/dev/null)" && _nf_cands="$_nf_o"
+    _nf_o="$(printf '%s' "$_nf_regs" | python3 -I -c 'import sys, unicodedata as u
+for l in sys.stdin:
+    a, t, b = l.partition("\t")
+    sys.stdout.write(u.normalize("NFC", a) + t + b)' 2>/dev/null)" && _nf_regs="$_nf_o"
+    unset _nf_o
+  fi
   case $- in *f*) _nf_glob=;; *) _nf_glob=1; set -f;; esac
   _nf_oifs="$IFS"; IFS='
 '
@@ -403,9 +411,9 @@ nf_keyline() {
   case "${1:-}" in
     만료)
       if [ "$(nf_lang)" = "en" ]; then
-        echo "Renewed? Say “Nightflight login” in this chat if this computer isn't connected yet."
+        echo "Bought a new pass? Say “Nightflight login” in this chat if this computer isn't connected yet."
       else
-        echo "갱신하셨으면 바로 이어집니다. 이 컴퓨터가 아직 연결되지 않았으면 이 대화창에 «야간비행 로그인»이라고 말씀해 주십시오."
+        echo "이용권을 다시 사셨으면 바로 이어집니다. 이 컴퓨터가 아직 연결되지 않았으면 이 대화창에 «야간비행 로그인»이라고 말씀해 주십시오."
       fi ;;
     *)
       if [ "$(nf_lang)" = "en" ]; then

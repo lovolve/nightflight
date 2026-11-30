@@ -26,6 +26,13 @@ def 결제지시(en: bool = False) -> str:
 _플러그인 = Path(__file__).resolve().parent.parent
 
 
+def 시각읽기(v):
+    import datetime as _dt
+    글 = str(v).strip().replace("Z", "+00:00")
+    글 = re.sub(r"\.(\d{1,6})\d*(?=[+-]\d\d:?\d\d$|$)", lambda m: "." + m.group(1).ljust(6, "0"), 글)
+    return _dt.datetime.fromisoformat(글)
+
+
 def 사람집() -> Path:
     return Path(os.environ.get("HOME") or Path.home())
 

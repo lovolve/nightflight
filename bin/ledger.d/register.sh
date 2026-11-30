@@ -45,8 +45,25 @@ case "$KIND" in
       mkdir -p "$(dirname "$NF_PERSON")" 2>/dev/null
       printf '%s\t프로젝트\t%s\t\t\t\n' "$(date +%F)" "$(printf '%s' "$NF_ROOT" | tr -d '\t\r\n')" >> "$NF_PERSON" 2>/dev/null
       _nf_moved=1
-      _nf_t "  이 폴더에 야간비행 기록이 이미 있습니다(폴더 이름이나 자리가 바뀐 것으로 보입니다). 기록을 그대로 이어 씁니다." \
-            "  This folder already has Nightflight records (its name or location seems to have changed). Continuing with those records."
+      _OLDB="$(dirname "$(dirname "$BOARD")")/board.url"
+      _nf_myurl="$(python3 -I "$NF_PYDIR/trusted_text.py" 주소 "$(dirname "$STATE")" 2>/dev/null)"; _nf_copy=""
+      if [ -n "$_nf_pidf" ] && [ -n "$_nf_myurl" ]; then
+        _nf_copy="$(awk -F'\t' -v n="$_nf_pidf" '$2=="프로젝트"&&$4==n{print $3}' "$NF_PERSON" 2>/dev/null | while IFS= read -r _nf_od; do
+            [ -n "$_nf_od" ] && [ -d "$_nf_od" ] && [ ! "$_nf_od" -ef "$NF_ROOT" ] || continue
+            _nf_ost="$(nf_state_of "$_nf_od" 2>/dev/null)"; [ -n "$_nf_ost" ] || continue
+            [ "$(python3 -I "$NF_PYDIR/trusted_text.py" 주소 "$_nf_ost" 2>/dev/null)" = "$_nf_myurl" ] && { echo 1; break; }
+          done)"
+      fi
+      if [ -n "$_nf_copy" ]; then
+        git -c core.fsmonitor=false -C "$NF_ROOT" rm --cached -q --ignore-unmatch -- "$BOARD" "$_OLDB" >/dev/null 2>&1 || true
+        rm -f "$BOARD" "$_OLDB" "$(dirname "$BOARD")/board.create_asked"
+        _nf_t "  이 폴더는 다른 폴더를 복사한 것으로 보입니다(원본이 아직 있습니다). 기록은 그대로 이어 쓰고, 조종석은 따로 만듭니다." \
+              "  This folder looks like a copy of another folder (the original still exists). Your records carry on; this folder gets its own cockpit."
+      else
+        _nf_t "  이 폴더에 야간비행 기록이 이미 있습니다(폴더 이름이나 자리가 바뀐 것으로 보입니다). 기록을 그대로 이어 씁니다." \
+              "  This folder already has Nightflight records (its name or location seems to have changed). Continuing with those records."
+      fi
+      unset _nf_myurl _nf_copy
     fi
     if awk -F'\t' -v r="$NF_ROOT" '$2=="프로젝트"&&$3==r{f=1} END{exit !f}' "$NF_PERSON" 2>/dev/null; then
       _nf_again=1

@@ -30,6 +30,8 @@ English: [README.en.md](README.en.md)
    터미널에서 claude plugin marketplace add lovolve/nightflight 를 실행하고,
    이어서 claude plugin install nightflight@lovolve 를 실행해.
    claude 명령이 없으면 Claude 앱 안에 들어 있는 claude 실행 파일을 찾아서 써.
+   애플 개발 도구가 없어서 실패하면 xcode-select --install 을 실행하고,
+   설치가 끝난 뒤 다시 해.
    설치가 완료되면 ~/.claude/settings.json 의 extraKnownMarketplaces 에서 lovolve/nightflight 를 가리키는 줄에 "autoUpdate": true 를 더해 자동 업데이트도 켜 줘.
    ```
 

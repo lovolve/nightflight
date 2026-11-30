@@ -111,7 +111,7 @@ for a in 앱 + 접은:
 PY
     exit 0 ;;
   등급)
-    echo "  $(두말 "플랜 바꾸기 · 다시 사기 · 다른 컴퓨터 해제는 내 계정 화면에서 합니다. 이 컴퓨터를 연결한 계정으로 로그인해 주십시오:" "Change your plan, renew, or disconnect other computers on your account page. Sign in with the account this computer is connected to:")"
+    echo "  $(두말 "플랜 바꾸기 · 다시 사기 · 다른 컴퓨터 해제는 내 계정 화면에서 합니다. 이 컴퓨터를 연결한 계정으로 로그인해 주십시오:" "Change your plan, buy a new pass, or disconnect other computers on your account page. Sign in with the account this computer is connected to:")"
     echo "    https://nightflight.lovolve.app/account/"
     echo "  $(nf_paid_msg)"
     exit 0 ;;

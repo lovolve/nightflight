@@ -120,9 +120,11 @@ _숨은글자 = _re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u200b-\u200f\u
 def _한국날(v):
     import datetime as _dt
     try:
-        t = _dt.datetime.fromisoformat(str(v).replace("Z", "+00:00"))
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import nf_paths as _np
+        t = _np.시각읽기(v)
         return (t + _dt.timedelta(hours=9)).strftime("%Y-%m-%d") if t.tzinfo else str(v)[:10]
-    except (ValueError, TypeError):
+    except (ValueError, TypeError, ImportError):
         return ""
 
 
@@ -310,7 +312,7 @@ if isinstance(_등, dict):
               "컴퓨터확인못함": "이 컴퓨터를 확인하지 못해 제품등록을 못 했습니다. 지금은 맥에서만 확인할 수 있습니다.",
               "다시켜기": "이 컴퓨터의 계정 연결이 풀렸습니다. «야간비행 로그인»으로 다시 연결하시면 켜집니다.",
               "로그인필요": "무료 제품은 가입한 계정으로 씁니다. «야간비행 로그인»이라고 말씀하시면 구글·애플 계정으로 가입하실 수 있고, 카드 정보는 받지 않습니다.",
-              "만료": "이용권 기간이 끝나 이 제품은 등록되지 않았습니다. 갱신하시면 등록됩니다.",
+              "만료": "이용권 기간이 끝나 이 제품은 등록되지 않았습니다. 이용권을 다시 사시면 등록됩니다(자동 결제는 없습니다).",
               "미결제": "무료 제품 1개는 이미 다른 제품입니다. 이 제품도 쓰시려면 플랜이 필요합니다."}.get(_코, "")
         if _코 == "무료기간끝" and _등.get("무료없음"):
             _말 = "이 계정은 무료 1년 대상이 아니어서 이 제품은 등록되지 않았습니다. 계속 쓰시려면 이용권이 필요합니다."

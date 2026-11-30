@@ -30,6 +30,7 @@ Nightflight does not decide for you. It organizes what you need to make each dec
    Run claude plugin marketplace add lovolve/nightflight in Terminal,
    then run claude plugin install nightflight@lovolve.
    If the claude command is not found, find and use the claude program inside the Claude app.
+   If it fails because Apple's developer tools are missing, run xcode-select --install and try again once they are installed.
    When the install finishes, also turn on auto-update: in ~/.claude/settings.json, add "autoUpdate": true to the extraKnownMarketplaces entry for lovolve/nightflight.
    ```
 
