@@ -46,7 +46,7 @@ Google Play works the same way: `"${CLAUDE_PLUGIN_ROOT}/tools/gplay.py" 준비`.
 
 If the user says "run the tests" or "test it again", run only the tests and do not change the stage.
 1. Call `ledger.sh 테스트깔기`. It lays out the test slots if they are missing and shows what is left.
-2. Start with `AI가 하는 테스트` (AI tests) and do them one by one, the way the `nightflight:5-테스트` skill says.
+2. Start with `AI가 하는 테스트` (AI tests) and do them one by one, the way the `nightflight:5-test` skill says.
 3. When one is done, record it: `ledger.sh 세부상태 "AI가 하는 테스트" "<item>" 완료 "<how it was checked>"`.
 4. Hand `직접 하실 테스트` (tests for the user) to the user.
 Do not move back to the test stage with `ledger.sh 단계`. The way back gets blocked by what is left.

@@ -30,7 +30,8 @@ case "$KIND" in
     fi
     echo
     if [ -n "$_KNOWN" ]; then
-      echo "  ⭐ 지난 앱에서 들은 것이 있어 **그만큼은 여쭙지 않습니다** — 「이어받기」로 보십시오."
+      if [ "$(nf_lang)" = "en" ]; then echo "  ⭐ Some answers carry over from your earlier app, so we do not ask those again — see «carry over»."
+      else echo "  ⭐ 지난 앱에서 들은 것이 있어 **그만큼은 여쭙지 않습니다** — 「이어받기」로 보십시오."; fi
       echo
     fi
     echo "── 사용자에게 이렇게 여쭙니다 (이미 적힌 칸은 묻지 않습니다) ──"
@@ -42,53 +43,93 @@ case "$KIND" in
     fi
     echo "  [모델] 글로 묻지 말고 선택형 질문 도구로 묻되, 서로 기대지 않는 질문은 한 번에 묶어(4개까지) 물으십시오(2026-11-30 — 화면이 네 번 쪼개졌다 · 클로드 코드는 AskUserQuestion · 묶음 이름표 12자 · 선택지 2~4개 · «아직 모르겠다» 넣기). 도구가 없을 때만 번호 목록으로 묻습니다(data/asking.md 3번)."
     echo
-    echo "  ① 어디에 내실 겁니까?  iPhone 앱 · 안드로이드 앱 · 웹사이트 · 플러그인 · 맥 앱 · 윈도우 앱 · 게임 상점 — 여럿도 됩니다"
-    echo "       iPhone 이면 맥과 개발 도구가 필요하고 애플에 연 14만원이 듭니다"
-    echo "       안드로이드는 컴퓨터 종류를 안 가리고 구글에 1회 3만원입니다"
-    echo "       웹은 심사가 없어 가장 빠릅니다 · 둘 이상이면 첫 출시는 하나만 권합니다"
-    echo
-    echo "  ② (①에서 앱을 고르셨으면) 그 계정이 개인 이름입니까, 회사 이름입니까?"
-    echo "       아직 안 만드셨으면 그렇게 말씀해 주십시오. 모르셔도 괜찮습니다"
-    echo "       계정을 만든 날도 알려 주시면 좋습니다 — 날짜 하나로 14일이 사라지거나 생깁니다"
-    echo
-    echo "  ③ 무엇을 만들고 싶으십니까? 한 줄로 말씀해 주십시오"
-    echo "  [모델] 이미 만든 제품이면 ③은 묻지 말고 스토어 설명 · 랜딩 · README 첫 줄을 그대로 옮겨 적고 어디서 옮겼는지 알리십시오. 그런 글이 없을 때만 묻고, 선택지를 지어내지 말고 사용자가 직접 쓰게 하십시오."
-    echo
-    echo "  ③-1 그 앱을 무엇이라고 부르실 겁니까?  아직 안 정하셨으면 「없음」이라고 해 주십시오"
-    echo "       나중에 기록을 저희에게 보내실 때, **그 이름이 든 줄을 제가 빼 드립니다**"
-    echo
-    echo "  ③-2 (앱을 고르셨으면) 만드는 길이 둘입니다. 어느 쪽이 좋으십니까?"
-    if bash "$0" 아는말인가 네이티브 2>/dev/null; then
-      echo "       ㉮ **네이티브** — 사진 찍기·알림·위치를 다 쓸 수 있습니다. 더 오래 걸립니다"
+    if [ "$(nf_lang)" = "en" ]; then
+      echo "  1. Where will you release it?  iPhone app · Android app · Website · Plugin · Mac app · Windows app · Game store — more than one is fine"
+      echo "       iPhone needs a Mac and the developer tools, and Apple charges 99 US dollars a year"
+      echo "       Android works from any computer, and Google charges 25 US dollars once"
+      echo "       The web has no review, so it is the fastest · If you pick more than one, we suggest releasing one first"
+      echo
+      echo "  2. (If you picked an app in 1) Is that store account in your own name or a company's name?"
+      echo "       If you have not made it yet, just say so. It is fine not to know"
+      echo "       The date you made the account also helps — that one date can add or remove 14 days"
+      echo
+      echo "  3. What do you want to make? Please say it in one line"
+      echo "  [모델] 이미 만든 제품이면 3은 묻지 말고 스토어 설명 · 랜딩 · README 첫 줄을 그대로 옮겨 적고 어디서 옮겼는지 영어로 알리십시오. 그런 글이 없을 때만 묻고, 선택지를 지어내지 말고 사용자가 직접 쓰게 하십시오."
+      echo
+      echo "  3-1. What will you call it?  If you have not decided, say «none»"
+      echo "       If you later send your records to us, I remove every line that contains that name"
+      echo
+      echo "  3-2. (If you picked an app) There are two ways to build it. Which do you prefer?"
+      echo "       A. Build it for the phone (called «native») — can use the camera, notifications, and location. Takes longer"
+      echo "       B. Build a website and put it inside an app (called «web view») — faster, one build for web and app"
+      echo "            ⛔ But you cannot add the camera, notifications, and similar features"
+      echo "            ⛔ And Apple may reject «a website put inside an app»"
+      echo "       🔴 Switching later means rebuilding almost from scratch. That is why we ask now"
+      echo "  [모델] 답은 앱설정 «만드는법» 칸이 받는 값으로 적습니다(A = 첫째 값 · B = 둘째 값 · 모름). 영어 말(native · web view)로 적어도 받습니다."
+      echo
+      echo "  4. Will you charge money?  Inside the app · Outside the app · No"
+      echo
+      echo "  4-1. Will you connect outside services?  Payment provider · Email sending · Social login · Ads · Text messages · Maps · None — more than one is fine"
+      echo "       These services need approval before you can use them. Approval takes days, so we ask early"
+      echo
+      case " $_KNOWN " in
+        *" 이미한것 "*)
+          echo "  5. (Already answered — just confirm it under «carry over»)"; echo ;;
+        *)
+          echo "  5. Have you released an app before? If so, we keep using that account and its numbers"
+          echo "       Have you already done any of these?  Apple developer sign-up · company number (D-U-N-S) · organization account"
+          echo "       🔴 Without this, we may list things you have already done as «required»"
+          echo ;;
+      esac
     else
-      echo "       ㉮ **휴대폰 전용으로 새로 개발한다**(이것을 «네이티브»라고 부릅니다)"
-      echo "            사진 찍기·알림·위치를 다 쓸 수 있습니다. 더 오래 걸립니다"
+      echo "  ① 어디에 내실 겁니까?  iPhone 앱 · 안드로이드 앱 · 웹사이트 · 플러그인 · 맥 앱 · 윈도우 앱 · 게임 상점 — 여럿도 됩니다"
+      echo "       iPhone 이면 맥과 개발 도구가 필요하고 애플에 연 14만원이 듭니다"
+      echo "       안드로이드는 컴퓨터 종류를 안 가리고 구글에 1회 3만원입니다"
+      echo "       웹은 심사가 없어 가장 빠릅니다 · 둘 이상이면 첫 출시는 하나만 권합니다"
+      echo
+      echo "  ② (①에서 앱을 고르셨으면) 그 계정이 개인 이름입니까, 회사 이름입니까?"
+      echo "       아직 안 만드셨으면 그렇게 말씀해 주십시오. 모르셔도 괜찮습니다"
+      echo "       계정을 만든 날도 알려 주시면 좋습니다 — 날짜 하나로 14일이 사라지거나 생깁니다"
+      echo
+      echo "  ③ 무엇을 만들고 싶으십니까? 한 줄로 말씀해 주십시오"
+      echo "  [모델] 이미 만든 제품이면 ③은 묻지 말고 스토어 설명 · 랜딩 · README 첫 줄을 그대로 옮겨 적고 어디서 옮겼는지 알리십시오. 그런 글이 없을 때만 묻고, 선택지를 지어내지 말고 사용자가 직접 쓰게 하십시오."
+      echo
+      echo "  ③-1 그 앱을 무엇이라고 부르실 겁니까?  아직 안 정하셨으면 「없음」이라고 해 주십시오"
+      echo "       나중에 기록을 저희에게 보내실 때, **그 이름이 든 줄을 제가 빼 드립니다**"
+      echo
+      echo "  ③-2 (앱을 고르셨으면) 만드는 길이 둘입니다. 어느 쪽이 좋으십니까?"
+      if bash "$0" 아는말인가 네이티브 2>/dev/null; then
+        echo "       ㉮ **네이티브** — 사진 찍기·알림·위치를 다 쓸 수 있습니다. 더 오래 걸립니다"
+      else
+        echo "       ㉮ **휴대폰 전용으로 새로 개발한다**(이것을 «네이티브»라고 부릅니다)"
+        echo "            사진 찍기·알림·위치를 다 쓸 수 있습니다. 더 오래 걸립니다"
+      fi
+      if bash "$0" 아는말인가 웹뷰 2>/dev/null; then
+        echo "       ㉯ **웹뷰** — 빠르고, 웹과 앱이 한 벌입니다"
+      else
+        echo "       ㉯ **웹사이트를 만들어 그대로 앱에 넣는다**(이것을 «웹뷰»라고 부릅니다)"
+        echo "            빠르고, 웹과 앱이 한 벌입니다"
+      fi
+      echo "            ⛔ 대신 사진 찍기·알림 같은 것을 **못 붙입니다**"
+      echo "            ⛔ 그리고 애플이 「웹사이트를 그대로 넣은 앱」을 돌려보낼 수 있습니다"
+      echo "       🔴 **나중에 바꾸면 거의 새로 만듭니다.** 그래서 지금 여쭙니다"
+      echo "  [모델] 답은 ㉮ · ㉯ 이름이 아니라 앱설정 «만드는법» 칸이 받는 값으로 적습니다(첫째 값 = ㉮ · 둘째 값 = ㉯ · 모름). 값이 틀리면 받는 값 목록이 나옵니다."
+      echo
+      echo "  ④ 돈을 받으실 겁니까?  앱 안에서 받는다 · 밖에서 받는다 · 안 받는다"
+      echo
+      echo "  ④-1 바깥 서비스를 붙이실 겁니까?  결제 대행 서비스 · 한국 카드 결제 · 메일 보내기 · 소셜 로그인 · 광고 · 문자 보내기 · 지도 · 없음 — 여럿도 됩니다"
+      echo "       이 서비스들은 승인을 받아야 쓸 수 있습니다. 승인에 며칠이 걸려 미리 여쭙니다"
+      echo
+      case " $_KNOWN " in
+        *" 이미한것 "*)
+          echo "  ⑤ (이미 들었습니다 — 「이어받기」에서 확인만 하시면 됩니다)"; echo ;;
+        *)
+          echo "  ⑤ 전에 앱을 내 보신 적이 있습니까? 있으면 그 계정과 번호를 그대로 이어 씁니다"
+          echo "       그리고 이미 해 두신 것이 있습니까?  애플 가입 · 회사 번호 · 조직 계정"
+          echo "       🔴 이걸 모르면 **이미 해 두신 것까지 「걸린다」고 말하게 됩니다**"
+          echo ;;
+      esac
     fi
-    if bash "$0" 아는말인가 웹뷰 2>/dev/null; then
-      echo "       ㉯ **웹뷰** — 빠르고, 웹과 앱이 한 벌입니다"
-    else
-      echo "       ㉯ **웹사이트를 만들어 그대로 앱에 넣는다**(이것을 «웹뷰»라고 부릅니다)"
-      echo "            빠르고, 웹과 앱이 한 벌입니다"
-    fi
-    echo "            ⛔ 대신 사진 찍기·알림 같은 것을 **못 붙입니다**"
-    echo "            ⛔ 그리고 애플이 「웹사이트를 그대로 넣은 앱」을 돌려보낼 수 있습니다"
-    echo "       🔴 **나중에 바꾸면 거의 새로 만듭니다.** 그래서 지금 여쭙니다"
-    echo "  [모델] 답은 ㉮ · ㉯ 이름이 아니라 앱설정 «만드는법» 칸이 받는 값으로 적습니다(첫째 값 = ㉮ · 둘째 값 = ㉯ · 모름). 값이 틀리면 받는 값 목록이 나옵니다."
-    echo
-    echo "  ④ 돈을 받으실 겁니까?  앱 안에서 받는다 · 밖에서 받는다 · 안 받는다"
-    echo
-    echo "  ④-1 바깥 서비스를 붙이실 겁니까?  결제 대행 서비스 · 한국 카드 결제 · 메일 보내기 · 소셜 로그인 · 광고 · 문자 보내기 · 지도 · 없음 — 여럿도 됩니다"
-    echo "       이 서비스들은 승인을 받아야 쓸 수 있습니다. 승인에 며칠이 걸려 미리 여쭙니다"
-    echo
-    case " $_KNOWN " in
-      *" 이미한것 "*)
-        echo "  ⑤ (이미 들었습니다 — 「이어받기」에서 확인만 하시면 됩니다)"; echo ;;
-      *)
-        echo "  ⑤ 전에 앱을 내 보신 적이 있습니까? 있으면 그 계정과 번호를 그대로 이어 씁니다"
-        echo "       그리고 이미 해 두신 것이 있습니까?  애플 가입 · 회사 번호 · 조직 계정"
-        echo "       🔴 이걸 모르면 **이미 해 두신 것까지 「걸린다」고 말하게 됩니다**"
-        echo ;;
-    esac
     echo "  ⛔ 모르시는 것은 「모름」으로 두셔도 됩니다 — 그러면 그 출시 절차를 「확인 필요」로 남깁니다."
     echo "  (답을 들으면 「앱설정」으로 한 축씩 적습니다)"
     echo "  [모델] 적는 칸: ① 어디에 팔 건가 → 플랫폼 · ③ 만드는 것의 종류 → 만들것 · ③-2 만드는 방식 → 만드는법 · ④ 돈을 받을 건가 → 돈받기"
@@ -100,6 +141,7 @@ case "$KIND" in
     VAL="${3:?값 — 모르시면 그대로: 모름}"
     VAL="$(printf '%s' "$VAL" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
     [ -n "$VAL" ] || { echo "  ⛔ 값이 비어 있습니다. 모르시면 «모름»으로 적으십시오." >&2; exit 1; }
+    _nf_va="$(python3 -I "$NF_PYDIR/../tools/value_alias.py" "$AX" "$VAL" 2>/dev/null)" && [ -n "$_nf_va" ] && VAL="$_nf_va"; unset _nf_va
     case "$AX" in
       플랫폼|계정종류|계정만든날|돈받기|붙일서비스|기능|만들것|앱이름|이미한것|전에만든것|만드는법|웹도구한계|출시상태|읽은문서) ;;
       *) echo "  ⛔ 모르는 축입니다: 「$AX」" >&2

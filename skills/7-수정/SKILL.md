@@ -1,6 +1,6 @@
 ---
-name: 7-수정
-description: 수정 단계일 때 쓴다 — 심사 반려나 사용자 문의로 고칠 것이 생겼을 때. 반려를 먼저 알고, 이 수정이 독립적인지 갈라 필요한 단계만 돈다 (야간비행에 등록한 프로젝트에서만 쓴다)
+name: 7-fix
+description: 수정 단계일 때 쓴다 — 심사 반려나 사용자 문의로 고칠 것이 생겼을 때. 반려를 먼저 알고, 이 수정이 독립적인지 갈라 필요한 단계만 돈다 (야간비행에 등록한 프로젝트에서만 쓴다) / Fix stage — handle review rejections and user reports
 ---
 
 **English-speaking user** (the user writes in English, or a Nightflight notice says LANGUAGE: English): stop reading this file. Read `${CLAUDE_PLUGIN_ROOT}/skills/7-수정/en.md` and follow it instead, and write to the user in English.
@@ -51,7 +51,7 @@ description: 수정 단계일 때 쓴다 — 심사 반려나 사용자 문의�
 
 사용자가 «테스트 돌려줘 · 테스트 다시 해줘»라고 하면 단계를 바꾸지 않고 테스트만 돕니다.
 1. `ledger.sh 테스트깔기` 를 부르십시오. 테스트 칸이 없으면 깔고, 남은 칸을 보입니다.
-2. «AI가 하는 테스트»부터 `nightflight:5-테스트` 기술의 방법대로 하나씩 하십시오.
+2. «AI가 하는 테스트»부터 `nightflight:5-test` 기술의 방법대로 하나씩 하십시오.
 3. 하나를 끝내면 `ledger.sh 세부상태 "AI가 하는 테스트" "<항목>" 완료 "<무엇으로 확인했나>"` 로 적으십시오.
 4. «직접 하실 테스트»는 사용자에게 넘기십시오.
 ⛔ `ledger.sh 단계` 로 테스트 단계에 돌아가지 마십시오. 돌아오는 길이 «남은 것»에 막힙니다.

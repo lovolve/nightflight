@@ -129,7 +129,17 @@ def _처리(입력: dict) -> None:
     if not 상태.get("제안함") and 등록한_프로젝트인가():
         상태["제안함"] = True
         바뀜 = True
-        글들.append(
+        if _언어() == "en":
+            글들.append(
+                "Nightflight: handle the user's request first. At the end of that answer, ask two things once, following data/asking.en.md, in English. "
+                "1) Start with «Nightflight offers a way of writing that explains development in words a non-developer can follow.» and show the choices "
+                "«Use it: from this conversation on, use the Nightflight language» and «Don't use it: keep the current way of writing». "
+                "If they want it, tell them to pick «Nightflight language» under Output style (in the app: the conversation title menu; in the terminal: `/config`). Say they can turn it off in the same place at any time. "
+                f"2) Ask whether to always show conversation capacity and usage limits (in the app above the input box, in the terminal at the bottom). If yes, run `{여기}/statusline_enable.py 켜기`; to turn it off, the same command with `끄기`. "
+                "If the terminal already has another status line, do not overwrite it."
+            )
+        else:
+          글들.append(
             "야간비행: 사용자의 요청을 먼저 처리하십시오. 그 답 끝에 data/asking.md 대로 두 가지를 한 번만 물으십시오. "
             "① 첫머리에 «야간비행은 비개발자가 이해할 수 있는 용어로 개발하실 수 있도록 언어를 제공하고 있습니다.»라고 쓰고, 선택지를 "
             "«쓰기: 이 대화부터 야간비행의 언어를 사용합니다» «안 쓰기: 기존에 대화하던 언어를 그대로 사용합니다»로 보여 드리십시오. "

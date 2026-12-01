@@ -1,6 +1,6 @@
 ---
-name: 0-진단
-description: 진단 단계일 때 쓴다 — 새 제품을 시작하거나, 이 컴퓨터와 개발 환경을 점검할 때. 기계를 10초에 재고, 막히면 되돌리는 행동을 같이 준다 (야간비행에 등록한 프로젝트에서만 쓴다)
+name: 0-diagnose
+description: 진단 단계일 때 쓴다 — 새 제품을 시작하거나, 이 컴퓨터와 개발 환경을 점검할 때. 기계를 10초에 재고, 막히면 되돌리는 행동을 같이 준다 (야간비행에 등록한 프로젝트에서만 쓴다) / Diagnose stage — check this computer and the dev setup when starting a product
 ---
 
 **English-speaking user** (the user writes in English, or a Nightflight notice says LANGUAGE: English): stop reading this file. Read `${CLAUDE_PLUGIN_ROOT}/skills/0-진단/en.md` and follow it instead, and write to the user in English.

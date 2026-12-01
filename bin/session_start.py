@@ -260,8 +260,12 @@ elif isinstance(문, dict) and 문.get("까닭") == "로그인필요":
         _끝남표 and os.path.exists(_끝남표) and os.remove(_끝남표)
     except OSError:
         pass
-    say("🔑 **이 컴퓨터는 아직 야간비행 계정에 로그인하지 않았습니다** — 무료 1년은 가입한 계정으로 씁니다.")
-    say("   첫 답에서 사용자에게 한 줄로 알리십시오: «야간비행 무료 1년은 가입한 계정으로 씁니다. «야간비행 로그인»이라고 말씀하시면 구글·애플 계정으로 1분이면 가입하실 수 있고, 카드 정보는 받지 않습니다.» 사용자가 그러자고 하면 `" + os.path.join(os.environ.get("HERE", ""), "license_key.sh") + " 로그인` 을 부르고 `로그인대기` 로 마무리하십시오.")
+    if os.environ.get("NF_UI_LANG") == "en":
+        say("🔑 **This computer is not signed in to a Nightflight account yet** — the free year comes with an account.")
+        say("   In your first answer, tell the user in one line: «Nightflight's free year comes with an account. Say “Nightflight login” to sign up with Google or Apple in about a minute — we never ask for a card.»")
+    else:
+        say("🔑 **이 컴퓨터는 아직 야간비행 계정에 로그인하지 않았습니다** — 무료 1년은 가입한 계정으로 씁니다.")
+        say("   첫 답에서 사용자에게 한 줄로 알리십시오: «야간비행 무료 1년은 가입한 계정으로 씁니다. «야간비행 로그인»이라고 말씀하시면 구글·애플 계정으로 1분이면 가입하실 수 있고, 카드 정보는 받지 않습니다.» 사용자가 그러자고 하면 `" + os.path.join(os.environ.get("HERE", ""), "license_key.sh") + " 로그인` 을 부르고 `로그인대기` 로 마무리하십시오.")
 elif isinstance(문, dict) and 문.get("까닭") in ("이용권", "무료기간"):
     try:
         _끝남표 and os.path.exists(_끝남표) and os.remove(_끝남표)
@@ -313,7 +317,7 @@ if isinstance(_등, dict):
               "새컴퓨터몰림": "지금 새 컴퓨터 확인이 몰려 있습니다. 잠시 뒤(길어도 한 시간쯤) 다시 하면 됩니다.",
               "컴퓨터확인못함": "이 컴퓨터를 확인하지 못해 제품등록을 못 했습니다. 지금은 맥에서만 확인할 수 있습니다.",
               "다시켜기": "이 컴퓨터의 계정 연결이 풀렸습니다. «야간비행 로그인»으로 다시 연결하시면 켜집니다.",
-              "로그인필요": "무료 제품은 가입한 계정으로 씁니다. «야간비행 로그인»이라고 말씀하시면 구글·애플 계정으로 가입하실 수 있고, 카드 정보는 받지 않습니다.",
+              "로그인필요": ("The free product comes with an account. Say “Nightflight login” to sign up with Google or Apple — we never ask for a card." if os.environ.get("NF_UI_LANG") == "en" else "무료 제품은 가입한 계정으로 씁니다. «야간비행 로그인»이라고 말씀하시면 구글·애플 계정으로 가입하실 수 있고, 카드 정보는 받지 않습니다."),
               "만료": "이용권 기간이 끝나 이 제품은 등록되지 않았습니다. 이용권을 다시 사시면 등록됩니다(자동 결제는 없습니다).",
               "미결제": "무료 제품 1개는 이미 다른 제품입니다. 이 제품도 쓰시려면 플랜이 필요합니다."}.get(_코, "")
         if _코 == "무료기간끝" and _등.get("무료없음"):
@@ -381,9 +385,10 @@ _pt = (J("features.json") or {}).get("설계표") or {}
 _ps = _pt.get("단계") or {}
 _stg = now.get("stage") if isinstance(now.get("stage"), int) else None
 _단계스킬 = {0: "0-진단", 1: "1-기획", 2: "2-검증", 3: "3-설계", 4: "4-개발", 5: "5-테스트", 6: "6-출시", 7: "7-수정", 8: "8-출시후"}
+_스킬이름 = {0: "0-diagnose", 1: "1-plan", 2: "2-validate", 3: "3-design", 4: "4-build", 5: "5-test", 6: "6-launch", 7: "7-fix", 8: "8-after-launch"}
 if _stg in _단계스킬:
     say("🧭 **지금 단계: %s** — 이 단계의 일은 `nightflight:%s` 스킬대로 하십시오(본문: %s/skills/%s/SKILL.md · 영어 사용자는 en.md)."
-        % (적음(str(now.get("stageLabel") or _단계스킬[_stg]), 30), _단계스킬[_stg], os.path.dirname(os.environ.get("HERE", "")) or "${CLAUDE_PLUGIN_ROOT}", _단계스킬[_stg]))
+        % (적음(str(now.get("stageLabel") or _단계스킬[_stg]), 30), _스킬이름[_stg], os.path.dirname(os.environ.get("HERE", "")) or "${CLAUDE_PLUGIN_ROOT}", _단계스킬[_stg]))
     say()
 if not _ps:
     if _stg is not None and _stg >= 3:

@@ -40,7 +40,9 @@ def _읽기표():
             continue
         c = l.split("\t") + [""] * 5
         if c[0] == "정책":
-            정책.append({"번호": c[1], "질문": c[2], "고를것": [x.strip() for x in c[3].split("·") if x.strip()], "조건": c[4].strip()})
+            c = c + [""] * 2
+            정책.append({"번호": c[1], "질문": c[2], "고를것": [x.strip() for x in c[3].split("·") if x.strip()], "조건": c[4].strip(),
+                       "질문en": c[5].strip(), "고를것en": [x.strip() for x in c[6].split("·") if x.strip()]})
         elif c[0] == "종류":
             종류.append({"번호": c[1], "이름": c[2], "무엇": c[3]})
     return 정책, 종류
@@ -111,6 +113,8 @@ def 정책목록():
         if p["번호"] in 정:
             값, 출처 = 정[p["번호"]]
             print(f"  ✓ [{p['번호']}] {p['질문']} → {값}" + (" (AI가 정함)" if 출처 == "내판단" else ""))
+        elif os.environ.get("NFL") == "en" and p.get("질문en"):
+            print(f"  · [{p['번호']}] {p['질문en']}  choices: {' / '.join(p['고를것en'])} (first is recommended)")
         else:
             print(f"  · [{p['번호']}] {p['질문']}  고를 것: {' / '.join(p['고를것'])} (첫째가 권장)")
     빈 = [p["번호"] for p in 해당 if p["번호"] not in 정]
@@ -123,6 +127,16 @@ def 정책(번호, 값, 출처="사용자"):
     if 번호 not in {p["번호"] for p in _읽기표()[0]}:
         sys.exit(f"  ⛔ 모르는 정책 번호입니다: {번호} — 쓸 수 있는 것: " + " · ".join(p["번호"] for p in _읽기표()[0]))
     값 = (값 or "").strip()
+    try:
+        import value_alias
+        값 = value_alias.바꾸기("실패정책", 값)
+    except ImportError:
+        pass
+    for p in _읽기표()[0]:
+        if p["번호"] == 번호 and 값 in p.get("고를것en", []):
+            i = p["고를것en"].index(값)
+            if i < len(p["고를것"]):
+                값 = p["고를것"][i]
     if not 값:
         sys.exit("  ⛔ 고른 것이 비어 있습니다 — 모르시면 «모름»으로 적으십시오.")
     if 출처 not in ("사용자", "내판단"):

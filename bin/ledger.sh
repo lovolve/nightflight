@@ -207,7 +207,7 @@ case "$KIND" in
   레드팀) _NFP="$(nf_part redteam)" || exit 1; . "$_NFP" ;;
   제품아이콘) NF_STATE="$NF_STATE" python3 -I "$NF_PYDIR/app_icon.py" "${@:2}" ;;
   독립확인) NF_STATE="$NF_STATE" python3 "$NF_PYDIR/../tools/independent_check.py" "${@:2}" ;;
-  실패정책목록) NF_STATE="$NF_STATE" python3 "$NF_PYDIR/../tools/failure_plan.py" 정책목록 ;;
+  실패정책목록) NF_STATE="$NF_STATE" NFL="$(nf_lang)" python3 "$NF_PYDIR/../tools/failure_plan.py" 정책목록 ;;
   실패정책) NF_STATE="$NF_STATE" python3 "$NF_PYDIR/../tools/failure_plan.py" 정책 "${@:2}" ;;
   실패점검목록) NF_STATE="$NF_STATE" python3 "$NF_PYDIR/../tools/failure_plan.py" 점검목록 ;;
   실패점검) NF_STATE="$NF_STATE" python3 "$NF_PYDIR/../tools/failure_plan.py" 점검 "${@:2}" ;;

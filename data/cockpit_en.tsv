@@ -435,8 +435,8 @@ AI가 지정한 상태 {n}가지 — 확인이 필요합니다	The AI picked {n}
 신청한 지 {q}	Time since applying: {q}
 {n} / 최대 {n}일	{n} / up to {n} days
 플랜 확인 전	Plan not checked yet
-무료 · 제품등록 {n}/1	Free · Product slots: {n}/1
-무료 · ~{q} · 제품등록 {n}/1	Free · until {q} · Product slots: {n}/1
+무료 · 제품등록 {n}/{n}	Free · Product slots: {n}/{n}
+무료 · ~{q} · 제품등록 {n}/{n}	Free · until {q} · Product slots: {n}/{n}
 {q} · 제품등록 {n}/{n}	{q} · Product slots: {n}/{n}
 {q} · 제품등록 {n} · 제한 없음	{q} · Product slots: {n} · No limit
 아이디어	Idea
@@ -1088,3 +1088,6 @@ AI가 지정한 상태 {n}가지({q}) — 확인이 필요합니다	{n} states s
 출시 준비 {n}가지 — {q}	Launch prep: {n} items — {q}
 - ledger.sh 열린일 "{q}" — 이 항목을 닫는 기록 명령을 알려 줍니다(기록이 아니라 실제 상태로 닫히는 항목이면 그렇게 알려 줍니다)	- `ledger.sh 열린일` "{q}" — shows the record command that closes this item (or says so when the item closes by its real state, not by a record)
 - ledger.sh 열린일 — 열린 항목과 닫는 명령을 모두 보여 줍니다	- `ledger.sh 열린일` — shows every open item and the command that closes it
+{n}:{n} 갱신	Updated {n}:{n}
+최신 버전을 확인하지 못했습니다	Could not check for the latest version
+무료	Free

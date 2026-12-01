@@ -12,7 +12,11 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 _nf_py_ok=""
 if . "$HERE/python_ok.sh" 2>/dev/null && nf_python_ok; then _nf_py_ok=1; fi
 if [ -z "$_nf_py_ok" ]; then
-  printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"야간비행: 이 컴퓨터에서 파이썬 3을 찾지 못해 이번 대화에서는 기록 이어받기·진단·조종석·검사·라이선스 키 확인이 돌지 않습니다. 사용자에게 한 번 알리고, 원하시면 맥 개발자 도구를 깔아 드리겠다고(xcode-select --install) 물으십시오."}}'
+  _nf_l="$(bash -c '. "$1" >/dev/null 2>&1; nf_lang' _ "$HERE/project-root.sh" 2>/dev/null)"
+  case "$_nf_l" in
+    en*) printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"Nightflight: Python 3 was not found on this computer, so record carry-over, diagnosis, the cockpit, checks, and license checks do not run in this conversation. Tell the user once, in English, and offer to install the Mac developer tools (xcode-select --install)."}}' ;;
+    *) printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"야간비행: 이 컴퓨터에서 파이썬 3을 찾지 못해 이번 대화에서는 기록 이어받기·진단·조종석·검사·라이선스 키 확인이 돌지 않습니다. 사용자에게 한 번 알리고, 원하시면 맥 개발자 도구를 깔아 드리겠다고(xcode-select --install) 물으십시오."}}' ;;
+  esac
   exit 0
 fi
 unset _nf_py_ok

@@ -95,7 +95,8 @@ case "$KIND" in
     N=$(awk -F'\t' '$2=="결정"' "$STATE" | wc -l | tr -d ' ')
     [ "$N" -eq 0 ] && { echo "   아직 결정이 없습니다."; exit 0; }
     echo
-    echo "── 이 전제들, 아직 맞나요? ───────────────────────"
+    if [ "$(nf_lang)" = "en" ]; then echo "── Are these assumptions still true? ───────────────"
+    else echo "── 이 전제들, 아직 맞나요? ───────────────────────"; fi
     echo
     awk -F'\t' '
       NR==FNR { if ($2=="전제바뀜") broken[$3]=$5
@@ -114,9 +115,16 @@ case "$KIND" in
       }
       END { if (u) printf "   (되돌린 결정 %d건은 빼고 보였습니다 — 「되돌린 것들을 보여줘」라고 말씀하시면 보여드립니다)\n\n", u }
       ' "$STATE" "$STATE"
+    if [ "$(nf_lang)" = "en" ]; then
+      echo "   ⚠️ **Far more often the assumption goes wrong, not the decision.**"
+      echo "      If something changed, tell me which decision and what changed —"
+      echo "      I will record it and set up what to look at again."
+      echo "   [모델] 위 목록의 결정 · 전제 글은 기록에서 온 한국어입니다. 사용자에게 보일 때 영어로 옮기십시오."
+    else
     echo "   ⚠️ **결정이 틀린 게 아니라 전제가 틀리는 일이 훨씬 많습니다.**"
     echo "      바뀐 것이 있으면 저에게 말씀해 주세요 — 어느 결정의 무엇이 바뀌었는지만"
     echo "      알려 주시면 기록하고, 다시 볼 것까지 만들어 두겠습니다."
+    fi
     echo
     ;;
 
