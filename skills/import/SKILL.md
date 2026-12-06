@@ -3,7 +3,7 @@ name: import
 description: 개발 중간에 야간비행을 깐 앱일 때 쓴다 — 이미 있는 코드 · 문서 · 커밋에서 조종석의 칸을 하나씩 찾아 채운다. 찾은 것마다 근거를 적고, 이미 돌아가는 기능은 «완료»로 넣는다 (야간비행에 등록한 프로젝트에서만 쓴다) / For a product started before Nightflight — fill the cockpit from existing code, docs, and commits
 ---
 
-**English-speaking user** (the user writes in English, or a Nightflight notice says LANGUAGE: English): stop reading this file. Read `${CLAUDE_PLUGIN_ROOT}/skills/가져오기/en.md` and follow it instead, and write to the user in English.
+**English-speaking user** (the user writes in English, or a Nightflight notice says LANGUAGE: English): stop reading this file. Read `${CLAUDE_PLUGIN_ROOT}/skills/import/en.md` and follow it instead, and write to the user in English.
 
 # 가져오기
 
@@ -25,7 +25,7 @@ description: 개발 중간에 야간비행을 깐 앱일 때 쓴다 — 이미 �
 
 **본 대화가 직접 하지 않고 `nightflight:importer` 에이전트에게 맡긴다**:
 1. 아래 «시작하기 전에 사용자에게 알린다»의 첫 줄을 말하고 `하는중 … --예상` 을 적는다. 이어서 «이 일은 AI 사용량을 덜 쓰는 소넷 모델이 맡습니다» 한 줄을 덧붙인다.
-2. Agent 도구로 `nightflight:importer` 를 부른다. 지시에는 이 세 경로를 적는다: 이 안내 글(`${CLAUDE_PLUGIN_ROOT}/skills/가져오기/SKILL.md`) · 기록 명령(`${CLAUDE_PLUGIN_ROOT}/bin/ledger.sh`) · 제품 폴더.
+2. Agent 도구로 `nightflight:importer` 를 부른다. 지시에는 이 세 경로를 적는다: 이 안내 글(`${CLAUDE_PLUGIN_ROOT}/skills/import/SKILL.md`) · 기록 명령(`${CLAUDE_PLUGIN_ROOT}/bin/ledger.sh`) · 제품 폴더.
 3. 돌아온 보고로 아래 «확인받기»를 본 대화에서 한다. 그리고 `ledger.sh 조종석지금` 으로 조종석에 올린다.
 - 에이전트를 띄울 수 없는 도구면 본 대화가 아래 차례대로 직접 한다.
 
@@ -52,7 +52,7 @@ description: 개발 중간에 야간비행을 깐 앱일 때 쓴다 — 이미 �
 | 설계 표 | 설계 문서 · 화면 목록 · 넣은 기능과 뺀 기능 · 정한 것 기록 | `ledger.sh 기능추가 3 "<묶음>" "<항목>" …` → `세부상태 … 완료 "<정한 내용 (근거)>"` |
 | 기능 표 | 화면 파일 · 서버 함수 · 문서 | `ledger.sh 기능추가 4 "<기능>" "<세부기능>" …` |
 | 만들어 둔 기능 | 코드에 있고 돌아가는 것 | `ledger.sh 설치전 "<기능>" "<세부기능>" "<근거 — 파일 · 통과한 시험>"` |
-| 화면 흐름 | 화면 파일 · 화면 이동 코드 | 3-설계 스킬의 «화면 흐름» 명령 — 끝에 `화면일` 로 «하는 일»마다 지나는 화면 차례를 적는다 |
+| 화면 흐름 | 화면 파일 · 화면 이동 코드 | nightflight:3-design 스킬의 «화면 흐름» 명령 — 끝에 `화면일` 로 «하는 일»마다 지나는 화면 차례를 적는다 |
 | 기능끼리 영향 | 두 기능이 같은 자료 · 같은 화면을 쓰는 코드 | `ledger.sh 영향 "<기능>" "<같이 바뀌는 기능>" "같은것을쓴다: <무엇>" 코드` · 안 엮이면 `ledger.sh 독립 "<기능>" "<이유>"` |
 | 기능마다 상태 | 결제됨 · 만료 같은 상태 값 | `ledger.sh 상태 "<기능>" "<상태>" "<갈 수 있는 곳>" 코드` |
 | 정한 것 | 문서 · 커밋 글에 적힌 결정 | `ledger.sh 결정 …` — 아래 «결정은 다섯 칸 + 세 표지» 꼴 그대로 |

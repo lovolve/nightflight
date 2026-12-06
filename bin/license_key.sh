@@ -12,6 +12,7 @@ STATEFILE="$NF_HOME/license_state"
 [ -f "$STATEFILE" ] && chmod 600 "$STATEFILE" 2>/dev/null
 NFL="$(LC_ALL="$_nf_lc_old" nf_lang)"
 두말() { if [ "$NFL" = "en" ]; then printf '%s' "$2"; else printf '%s' "$1"; fi; }
+if . "$HERE/python_ok.sh" 2>/dev/null && ! nf_python_ok; then LC_ALL="$_nf_lc_old" nf_python_missing_say; exit 1; fi
 GARBLED="$(두말 "서버가 뜻 모를 답을 보냈습니다. 잠시 뒤에 다시 해 주십시오." "Got an unexpected response from the server. Please try again in a moment.")"
 서버말() { local t; t="$(nf_say "$1")"; printf '  %s\n' "${t:-$GARBLED}"; }
 
@@ -120,7 +121,7 @@ PY
     if [ "${3-}" != "확인" ]; then
       _nf_name="$(NFL="$NFL" NF_HOME="$NF_HOME" python3 -I "$NF_PYDIR/product_name.py" "$BID" 2>/dev/null)"
       echo "  $(두말 "이 제품의 제품등록을 풀려고 합니다: ${_nf_name:-$BID}" "About to remove this product from your plan's product count: ${_nf_name:-$BID}")"
-      echo "  $(두말 "풀면 그 자리가 바로 돌아옵니다. 같은 제품을 다시 넣는 것은 30일 뒤입니다(한 달에 한 번은 바로 됩니다). 무료 제품은 30일에 한 번 바꿀 수 있습니다. 푸시겠습니까?" "The slot comes back right away. Re-adding the same product waits 30 days (once a month it's immediate). The free product can be switched once every 30 days. Release it?")"
+      echo "  $(두말 "풀면 그 자리가 바로 돌아옵니다. 같은 제품을 다시 넣는 것은 뺀 지 30일 뒤입니다 · 30일에 한 번은 바로 다시 넣을 수 있습니다. 무료 제품은 30일에 한 번 바꿀 수 있습니다. 푸시겠습니까?" "The slot comes back right away. The same product can take a slot again 30 days after removal · once every 30 days you can put it back right away. The free product can be switched once every 30 days. Release it?")"
       echo "  [모델] 사람이 그러라고 하면: license_key.sh 앱빼기 $BID 확인 — 사람이 답하기 전에는 부르지 마십시오"
       exit 0
     fi

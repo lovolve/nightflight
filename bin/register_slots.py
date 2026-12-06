@@ -65,16 +65,16 @@ else:
                  "     Plan and Validate still work. Slots count from Design, so this product will need one then."))
         플러스 = d.get("등급") == "헤비" or int(칸) > 2
         if 플러스:
-            print(말("     다른 제품의 제품등록을 푸시면 그 자리가 바로 돌아옵니다(같은 제품을 다시 넣는 것은 30일 뒤입니다).",
-                     "     Free another product's slot to get it back right away (the same product can take a slot again after 30 days)."))
+            print(말("     다른 제품의 제품등록을 푸시면 그 자리가 바로 돌아옵니다(같은 제품을 다시 넣는 것은 뺀 지 30일 뒤입니다 · 30일에 한 번은 바로 다시 넣을 수 있습니다).",
+                     "     Free another product's slot to get it back right away (the same product can take a slot again 30 days after removal · once every 30 days you can put it back right away)."))
             print("  [모델] 괄호 안이 제품 번호입니다. 풀려면 사용자가 고른 제품으로 " + 열쇠 + " 앱빼기 <제품 번호> 확인 · 이미 플러스이므로 플랜을 올리라고 하지 않습니다")
         elif not nf_paths.유료열림:
-            print(말("     다른 제품의 제품등록을 푸시면 그 자리가 바로 돌아옵니다(같은 제품을 다시 넣는 것은 30일 뒤입니다). " + nf_paths.결제말(False),
-                     "     Free another product's slot to get it back right away (the same product can take a slot again after 30 days). " + nf_paths.결제말(True)))
+            print(말("     다른 제품의 제품등록을 푸시면 그 자리가 바로 돌아옵니다(같은 제품을 다시 넣는 것은 뺀 지 30일 뒤입니다 · 30일에 한 번은 바로 다시 넣을 수 있습니다). " + nf_paths.결제말(False),
+                     "     Free another product's slot to get it back right away (the same product can take a slot again 30 days after removal · once every 30 days you can put it back right away). " + nf_paths.결제말(True)))
             print("  [모델] 괄호 안이 제품 번호입니다. 풀려면 사용자가 고른 제품으로 " + 열쇠 + " 앱빼기 <제품 번호> 확인 · 유료 플랜은 준비 중이라 플랜을 올리라고 하지 않습니다")
         else:
-            print(말("     플러스 플랜으로 바꾸시거나, 다른 제품의 제품등록을 푸시면 그 자리가 바로 돌아옵니다(같은 제품을 다시 넣는 것은 30일 뒤입니다). " + nf_paths.결제말(False),
-                     "     Switch to the Plus plan, or free another product's slot to get it back right away (the same product can take a slot again after 30 days). " + nf_paths.결제말(True)))
+            print(말("     플러스 플랜으로 바꾸시거나, 다른 제품의 제품등록을 푸시면 그 자리가 바로 돌아옵니다(같은 제품을 다시 넣는 것은 뺀 지 30일 뒤입니다 · 30일에 한 번은 바로 다시 넣을 수 있습니다). " + nf_paths.결제말(False),
+                     "     Switch to the Plus plan, or free another product's slot to get it back right away (the same product can take a slot again 30 days after removal · once every 30 days you can put it back right away). " + nf_paths.결제말(True)))
             print("  [모델] 괄호 안이 제품 번호입니다. 풀려면 사용자가 고른 제품으로 " + 열쇠 + " 앱빼기 <제품 번호> 확인 · 플러스로 바꾸려면 " + 열쇠 + " 등급 (플러스로 바꾸는 것은 내 계정 화면에서 합니다 — 그 명령이 주소를 보입니다)")
     else:
         _씀 = len(앱들) + len(접은)

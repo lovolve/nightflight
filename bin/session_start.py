@@ -384,8 +384,8 @@ say()
 _pt = (J("features.json") or {}).get("설계표") or {}
 _ps = _pt.get("단계") or {}
 _stg = now.get("stage") if isinstance(now.get("stage"), int) else None
-_단계스킬 = {0: "0-진단", 1: "1-기획", 2: "2-검증", 3: "3-설계", 4: "4-개발", 5: "5-테스트", 6: "6-출시", 7: "7-수정", 8: "8-출시후"}
 _스킬이름 = {0: "0-diagnose", 1: "1-plan", 2: "2-validate", 3: "3-design", 4: "4-build", 5: "5-test", 6: "6-launch", 7: "7-fix", 8: "8-after-launch"}
+_단계스킬 = _스킬이름
 if _stg in _단계스킬:
     say("🧭 **지금 단계: %s** — 이 단계의 일은 `nightflight:%s` 스킬대로 하십시오(본문: %s/skills/%s/SKILL.md · 영어 사용자는 en.md)."
         % (적음(str(now.get("stageLabel") or _단계스킬[_stg]), 30), _스킬이름[_stg], os.path.dirname(os.environ.get("HERE", "")) or "${CLAUDE_PLUGIN_ROOT}", _단계스킬[_stg]))

@@ -54,8 +54,9 @@ Codex support is coming soon. For now, use Claude Code.
    - If you are not in a product folder (for example, your home folder), the AI asks for the product name and creates and registers a folder with that name. In the Claude app, it moves the conversation to that folder. In Terminal, it gives you a one-line command to reopen in that folder.
    - If you opened the folder of a product you are already building, the AI registers that folder.
 3. In the first conversation, the AI checks this computer and asks a few questions.
-4. After that, records and the cockpit update each time this conversation finishes a turn.
-5. Once a folder is registered, Nightflight runs in **every conversation you open in it**. You do not need to say anything again in a new conversation. It stays out of folders that are not registered.
+4. Say "Nightflight login". You sign up with a Google or Apple account and connect this computer. The free year and your product slots come with that account. We never ask for a card.
+5. After that, records and the cockpit update each time this conversation finishes a turn.
+6. Once a folder is registered, Nightflight runs in **every conversation you open in it**. You do not need to say anything again in a new conversation. It stays out of folders that are not registered.
 
 ## Where records are kept
 

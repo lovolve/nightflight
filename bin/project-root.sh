@@ -118,7 +118,7 @@ if [ -n "${NF_IN_TEST:-}" ]; then
     /var/folders/*|/private/var/folders/*|/tmp/*|/private/tmp/*) : ;;
     *) _nf_tmp="${TMPDIR:-/tmp}"; _nf_tmp="${_nf_tmp%/}"
        _nf_cp="$_nf_tmp/nf-실제기록사본$(printf '%s' "$NF_STATE" | tr '/' '_')"
-       if [ ! -d "$_nf_cp" ]; then
+       if [ ! -d "$_nf_cp" ] || { [ -f "$NF_STATE/ledger.tsv" ] && [ ! -f "$_nf_cp/ledger.tsv" ]; }; then
          mkdir -p "$_nf_cp"
          [ -d "$NF_STATE" ] && rsync -a --exclude worktrees "$NF_STATE/" "$_nf_cp/" 2>/dev/null
        fi
@@ -570,4 +570,14 @@ if not 이름 or 이름 in 기본:
 if len(이름) >= 1:
     print("web." + 이름, end="")
 EOPY
+}
+
+nf_python_missing_say() {
+  if [ "$(nf_lang)" = "en" ]; then
+    echo "  Nightflight needs Python 3, which comes with the Mac developer tools, and this computer does not have it."
+    echo "  Say «install the Mac developer tools» in the chat and the AI will open the installer. Then try again."
+  else
+    echo "  야간비행에는 맥 개발자 도구에 들어 있는 파이썬 3이 필요한데, 이 컴퓨터에는 없습니다."
+    echo "  대화창에 «맥 개발자 도구 깔아 줘»라고 말씀하시면 AI가 설치 창을 띄웁니다. 깔고 나서 다시 해 주십시오."
+  fi
 }

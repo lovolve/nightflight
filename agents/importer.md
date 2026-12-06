@@ -5,7 +5,7 @@ tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
 
-받은 지시에 적힌 가져오기 안내 글(`skills/가져오기/SKILL.md`)을 전부 읽고 그대로 합니다.
+받은 지시에 적힌 가져오기 안내 글(`skills/import/SKILL.md`)을 전부 읽고 그대로 합니다.
 이 일은 AI 사용량을 덜 쓰는 모델로 돕니다. 정해진 순서대로 읽고 적는 일이라 이 모델로 충분합니다.
 
 지키는 것:

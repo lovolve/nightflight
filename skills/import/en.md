@@ -18,7 +18,7 @@ Do not limit it to the first conversation. An app that had records before this f
 
 **Do not do the import in the main conversation. Hand it to the `nightflight:importer` agent.** It runs on the Sonnet model to use less AI usage; on the same folder it filled every table with less usage than Opus.
 1. Say the first line of "Tell the user before you start" and record `하는중 … --예상`. Add one line: "A model that uses less AI usage (Sonnet) does this part."
-2. Call `nightflight:importer` with the Agent tool. Give three paths in the instruction: this guide (`${CLAUDE_PLUGIN_ROOT}/skills/가져오기/en.md`), the records command (`${CLAUDE_PLUGIN_ROOT}/bin/ledger.sh`), and the product folder.
+2. Call `nightflight:importer` with the Agent tool. Give three paths in the instruction: this guide (`${CLAUDE_PLUGIN_ROOT}/skills/import/en.md`), the records command (`${CLAUDE_PLUGIN_ROOT}/bin/ledger.sh`), and the product folder.
 3. Use its report to do "Confirm" below in the main conversation. Then run `ledger.sh 조종석지금` to update the cockpit.
 - If the tool cannot start agents, the main conversation does the steps below itself.
 

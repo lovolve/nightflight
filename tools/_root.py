@@ -170,7 +170,7 @@ def _시험사본(p: Path) -> Path:
     import time
     임시 = (os.environ.get("TMPDIR") or "/tmp").rstrip("/")
     사본 = Path(임시) / ("nf-실제기록사본" + str(p).replace("/", "_"))
-    if not 사본.is_dir():
+    if not 사본.is_dir() or ((p / "ledger.tsv").is_file() and not (사본 / "ledger.tsv").is_file()):
         if p.is_dir():
             shutil.copytree(p, 사본, ignore=shutil.ignore_patterns("worktrees"), dirs_exist_ok=True)
         else:
