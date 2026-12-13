@@ -93,7 +93,6 @@ AI가 지정한 상태 {n}가지 — 확인이 필요합니다	The AI picked {n}
 시뮬레이터 {n}대 켜짐	Simulators: {n} running
 시뮬레이터 {n}대 꺼짐	Simulators: {n} running
 확보 가능한 저장공간	Reclaimable storage
-하루 {n}회 측정	Measured {n}× a day
 시뮬레이터 기기 {n}GB 포함	Includes simulator devices: {n} GB
 시뮬레이터 기기 측정하지 못했습니다 포함	Includes simulator devices: not measured
 시뮬레이터 기기 {n}GB 포함 · {q}	Includes simulator devices: {n} GB · measured {q}
@@ -1102,3 +1101,4 @@ AI가 지정한 상태 {n}가지({q}) — 확인이 필요합니다	{n} states s
 여러 개를 고르게 물어 주세요. «모두 넘기기»도 선택지에 넣어 주세요.	Ask me to choose any number of them. Include "Skip all" as an option.
 지나간 단계에서 고른 일	Items chosen from earlier stages
 지나간 단계에서 비어 있는 일을 저에게 보여 주세요.	Please show me the missing work from earlier stages.
+다시 재는 중	Re-measuring

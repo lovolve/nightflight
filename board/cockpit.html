@@ -1580,12 +1580,12 @@ header, .n-meta{padding-inline:16px}
     var 치움 = (합 && 뜨) ? ('<div class="cell act" role="button" tabindex="0"'
       +' data-say="'+esc(컴퓨터지시('확보 가능한 저장공간', (할말['저장공간']||'저장공간을 정리해 주세요')+'\n먼저 지울 수 있는 것을 크기와 함께 목록으로 보여 주세요.\n지울 것은 제가 고르겠습니다.', 치움말))+'"'
       +' aria-label="눌러서 복사 — '+esc(할말['저장공간']||'')+'">'
-      +'<span class="ck">확보 가능한 저장공간 <em>하루 1회 측정</em></span>'
+      +'<span class="ck">확보 가능한 저장공간</span>'
       +'<div class="mid"><span class="slot">'+도넛(합?(빌드||0)/합:null,'pbg2','parc2',치움말)
       +'</span><span class="val">'+합.toFixed(1)+'<small>GB</small></span>'
       +'</div>'
       +'<span class="cs">'+치움말
-      +' · '+지난말(Math.round(지난*60))+'</span><span class="fixb">정리하기</span></div>') : '';
+      +' · '+(md['느린값재는중']?'다시 재는 중':지난말(Math.round(지난*60)))+'</span><span class="fixb">정리하기</span></div>') : '';
 
     var 스왑설명=설명글('스왑',['<b>스왑</b>: 메모리가 모자랄 때 저장 공간을 메모리처럼 빌려 쓴 양입니다. 많을수록 느려집니다.']);
     var 메있나=(md['압박']!=null);

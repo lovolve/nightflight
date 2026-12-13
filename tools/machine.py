@@ -11,7 +11,6 @@ import time
 
 상태집 = pathlib.Path(os.environ.get("NIGHTFLIGHT_HOME") or (pathlib.Path.home() / ".nightflight"))
 느린값적은곳 = 상태집 / "slow_values.json"
-하루 = 24 * 60 * 60
 
 
 def _run(cmd: list[str]) -> str:
@@ -50,25 +49,70 @@ def _유령():
     return (수 if mb >= _유령기준MB else 0), mb
 
 
-def 느린값(새로=False) -> dict:
-    if not 새로 and 느린값적은곳.is_file():
-        try:
-            d = json.loads(느린값적은곳.read_text(encoding="utf-8"))
-            if time.time() - d.get("잰때", 0) < 하루:
-                return d
-        except Exception:
-            pass
+느린값재는중 = 상태집 / "slow_values.measuring"
+_다시잴시간 = 6 * 60 * 60
+_다시잴최소 = 30 * 60
+_바뀜GB = 2
+
+
+def _느린값재기() -> dict:
     집 = pathlib.Path.home()
-    잼 = {"잰때": time.time()}
+    잼 = {"잰때": time.time(), "빈GB": None}
     for 키, 길 in (("만들다남은것", 집 / "Library/Developer/Xcode/DerivedData"),
                    ("시뮬기기", 집 / "Library/Developer/CoreSimulator/Devices")):
-        잼[키] = _n(_run(["du", "-sk", str(길)])) if 길.is_dir() else None
+        try:
+            잼[키] = _n(subprocess.run(["du", "-sk", str(길)], capture_output=True, text=True).stdout) if 길.is_dir() else None
+        except Exception:
+            잼[키] = None
+    try:
+        import shutil
+        잼["빈GB"] = int(shutil.disk_usage("/System/Volumes/Data" if os.path.isdir("/System/Volumes/Data") else "/").free / 1024 ** 3)
+    except OSError:
+        pass
     try:
         느린값적은곳.parent.mkdir(parents=True, exist_ok=True)
         느린값적은곳.write_text(json.dumps(잼), encoding="utf-8")
     except OSError:
         pass
+    try:
+        느린값재는중.unlink()
+    except OSError:
+        pass
     return 잼
+
+
+def _뒤에서재기():
+    if os.environ.get("NF_IN_TEST"):
+        return False
+    try:
+        if 느린값재는중.is_file() and time.time() - 느린값재는중.stat().st_mtime < _다시잴최소:
+            return True
+        느린값재는중.parent.mkdir(parents=True, exist_ok=True)
+        느린값재는중.write_text(str(time.time()), encoding="utf-8")
+        앞 = ["taskpolicy", "-b"] if os.path.exists("/usr/sbin/taskpolicy") else []
+        subprocess.Popen(앞 + [sys.executable, "-I", str(pathlib.Path(__file__).resolve()), "--느린값재기"],
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        return True
+    except OSError:
+        return False
+
+
+def 느린값(새로=False, 지금빈GB=None) -> dict:
+    if 새로:
+        return _느린값재기()
+    d = {}
+    if 느린값적은곳.is_file():
+        try:
+            d = json.loads(느린값적은곳.read_text(encoding="utf-8"))
+        except Exception:
+            d = {}
+    지난 = time.time() - d.get("잰때", 0)
+    바뀜 = (지금빈GB is not None and d.get("빈GB") is not None and abs(지금빈GB - d["빈GB"]) >= _바뀜GB)
+    if not d or 지난 >= _다시잴시간 or (바뀜 and 지난 >= _다시잴최소):
+        d = dict(d, 재는중=_뒤에서재기())
+    elif 느린값재는중.is_file() and time.time() - 느린값재는중.stat().st_mtime < _다시잴최소:
+        d = dict(d, 재는중=True)
+    return d
 
 
 def 잰다(느린것도=True) -> dict:
@@ -106,7 +150,8 @@ def 잰다(느린것도=True) -> dict:
         "잰때": _t.time(),
     }
     if 느린것도:
-        c = 느린값()
+        c = 느린값(지금빈GB=빈GB)
+        d["느린값재는중"] = bool(c.get("재는중"))
         d["만들다남은것GB"] = round(c["만들다남은것"] / 1024 / 1024, 1) if c.get("만들다남은것") else None
         d["시뮬기기GB"] = round(c["시뮬기기"] / 1024 / 1024, 1) if c.get("시뮬기기") else None
         d["느린값잰때"] = c.get("잰때")
@@ -322,6 +367,9 @@ def 걸리나(d: dict) -> list[str]:
 
 
 def main() -> int:
+    if "--느린값재기" in sys.argv:
+        _느린값재기()
+        return 0
     if "--메모리" in sys.argv:
         x = 메모리자세히()
         print("=== 메모리를 누가 얼마나 쓰나 (닫으면 그만큼 빕니다) ===")
@@ -385,7 +433,8 @@ def main() -> int:
     if 느:
         지난 = (time.time() - (d.get("느린값잰때") or 0)) / 3600
         print(f"  치울 수 있는 것  {round(sum(느), 1)}GB · "
-              f"시뮬레이터 기기 {d.get('시뮬기기GB') or 0}GB 포함  ({int(지난)}시간 전에 쟀습니다)")
+              f"시뮬레이터 기기 {d.get('시뮬기기GB') or 0}GB 포함  "
+              + ("(다시 재는 중입니다)" if d.get("느린값재는중") else f"({int(지난)}시간 전에 쟀습니다)"))
     print()
     if 걸림:
         print("  🔴 지금 상태 — 주의: " + " · ".join(걸림))
