@@ -100,7 +100,7 @@ If the app has no such field (for example a server with no screens), record the 
 3. Fix a sub-feature with `세부상태` only if the user said it is wrong.
 4. End the same reply with what to do next, so the user does not have to wait for the next conversation.
    Run `"${CLAUDE_PLUGIN_ROOT}/bin/ledger.sh" 따라잡기`. If it returns suggestions, summarize them and ask "These are from earlier phases. Do you want to do them before you continue?" Let the user pick more than one, put the recommended one first, and include "Skip".
-   Record the answer with `따라잡기 고름 <chosen>` or `따라잡기 건너뜀`. If there are no suggestions, name one next task in the current phase.
+   Say that items they do not choose leave the cockpit and are not asked again. Record the answer with `따라잡기 고름 <chosen>` or `따라잡기 건너뜀`, then do the chosen items one at a time in the order shown. If there are no suggestions, name one next task in the current phase.
 
 ## Prohibitions
 

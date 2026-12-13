@@ -2136,15 +2136,25 @@ var 남=[], 탈=[]; j.차례.forEach(function(s){ s.forEach(function(n){ if(!다
   function 따라잡기카드(d){
     if(!d || !d['보일까']) return '';
     var 단계=String(d['단계']||''), xs=(d['제안']||[]).filter(function(x){ return !확인됨('따라잡기',x['이름']); }); if(!xs.length) return '';
-    var 줄=xs.map(function(x){ var 하는중=!!x['고름'];
-      var 말=지시(['지금 하실 일','지나간 단계에서 비어 있는 일',x['이름']],
-        (하는중?'이 일을 이어서 해 주세요.':'이 일을 시작해 주세요.')+'\n남은 항목부터 순서대로 진행하고 기록해 주세요.\n끝나면 '+기록값(단계)+' 단계 일로 돌아가 주세요.', x['지금'],
-        (하는중?[]:['시작할 때 ledger.sh 따라잡기 고름 '+기록값(x['id'])]).concat(x['안내']?['야간비행 안내를 받아 그 순서대로 진행합니다: brain.sh '+기록값(x['안내'])]:[]));
+    if(d['고름']==null){
+      var 이름들=xs.map(function(x){ return x['이름']+(x['권장']?' (권장)':''); });
+      var 말0=지시(['지금 하실 일','지나간 단계 일 고르기'],
+        '지나간 단계에서 비어 있는 일을 저에게 보여 주세요.\n여러 개를 고르게 물어 주세요. «모두 넘기기»도 선택지에 넣어 주세요.\n고른 일은 순서대로 하나씩 진행해 주세요.', 이름들.join(' · '),
+        ['답을 받으면 ledger.sh 따라잡기 고름 <표준,실패,검증,기획 중 고른 것> 또는 ledger.sh 따라잡기 건너뜀']);
+      return '<p class="sv-group">이전 단계의 미완료 항목 · 할지 한 번만 고르시면 됩니다</p>'
+        +'<div class="sv-row sv-act todo" role="button" tabindex="0" data-say="'+esc(말0)+'">'
+        +'<span class="pill lead nw">답하기</span>'
+        +'<span class="nm cu-nm"><b class="tt">지나간 단계 일 고르기</b><span class="ln">'+esc(이름들.join(' · '))+'</span></span></div>';
+    }
+    var 줄=xs.map(function(x){ var 하는중=(x['차례']==='하는 중');
+      var 말=지시(['지금 하실 일','지나간 단계에서 고른 일',x['이름']],
+        (하는중?'이 일을 이어서 해 주세요.':'앞 차례의 일이 끝나면 이 일을 해 주세요.')+'\n남은 항목부터 순서대로 진행하고 기록해 주세요.\n끝나면 '+기록값(단계)+' 단계 일로 돌아가 주세요.', x['지금'],
+        (x['안내']?['야간비행 안내를 받아 그 순서대로 진행합니다: brain.sh '+기록값(x['안내'])]:[]).concat(['그만두려면 ledger.sh 따라잡기 넘김 '+기록값(x['id'])]));
       return '<div class="sv-row sv-act todo" role="button" tabindex="0" data-say="'+esc(말)+'">'
-        +'<span class="pill lead'+(하는중?' nw':'')+'">'+(하는중?'하는 중':'시작하기')+'</span>'
+        +'<span class="pill lead'+(하는중?' nw':'')+'">'+(하는중?'하는 중':'다음 차례')+'</span>'
         +'<span class="nm cu-nm"><b class="tt">'+esc(x['이름'])+(x['권장']?' · 권장':'')+'</b>'+(x['까닭']?설명단추('why-'+x['이름']):'')
         +'<span class="ln">'+esc(단계들이름(x['단계']))+' 단계 · '+esc(x['지금'])+'</span>'+(x['까닭']&&열린설명['why-'+x['이름']]?'<span class="ln">'+esc(x['까닭'])+'</span>':'')+'</span></div>'; }).join('');
-    return '<p class="sv-group">이전 단계의 미완료 항목 · 선택 사항입니다</p>'+줄;
+    return '<p class="sv-group">이전 단계에서 고른 일 · 차례대로 합니다</p>'+줄;
   }
   function 단계들이름(n){ return /^[0-8]$/.test(String(n))?STAGES[+n][1]:String(n||''); }
   function 때가되면(){

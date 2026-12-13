@@ -378,7 +378,10 @@ AI가 지정한 상태 {n}가지 — 확인이 필요합니다	The AI picked {n}
 시작하기	Start
 {q} · 권장	{q} · Recommended
 {q} 단계 · {q}	{q} stage · {q}
-이전 단계의 미완료 항목 · 선택 사항입니다	Unfinished items from earlier stages · Optional
+이전 단계의 미완료 항목 · 할지 한 번만 고르시면 됩니다	Unfinished items from earlier stages · Choose once whether to do them
+이전 단계에서 고른 일 · 차례대로 합니다	Items you chose from earlier stages · Done one at a time
+지나간 단계 일 고르기	Choose earlier-stage items
+다음 차례	Up next
 추후 확인 사항	Check later
 지금은 할 수 없고, 먼저 일어나야 할 일이 있는 것	Things you cannot do yet because something else has to happen first
 언제	When
@@ -1091,3 +1094,11 @@ AI가 지정한 상태 {n}가지({q}) — 확인이 필요합니다	{n} states s
 {n}:{n} 갱신	Updated {n}:{n}
 최신 버전을 확인하지 못했습니다	Could not check for the latest version
 무료	Free
+(권장)	(recommended)
+고른 일은 순서대로 하나씩 진행해 주세요.	Please do the items I choose one at a time, in order.
+그만두려면 ledger.sh 따라잡기 넘김 {q}	To drop it, record: `ledger.sh 따라잡기 넘김` {q}
+- 그만두려면 ledger.sh 따라잡기 넘김 {q}	- To drop it, record: `ledger.sh 따라잡기 넘김` {q}
+앞 차례의 일이 끝나면 이 일을 해 주세요.	Please do this task after the one before it is finished.
+여러 개를 고르게 물어 주세요. «모두 넘기기»도 선택지에 넣어 주세요.	Ask me to choose any number of them. Include "Skip all" as an option.
+지나간 단계에서 고른 일	Items chosen from earlier stages
+지나간 단계에서 비어 있는 일을 저에게 보여 주세요.	Please show me the missing work from earlier stages.

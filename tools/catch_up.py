@@ -92,25 +92,31 @@ def compute(ledger=None):
     for c in 줄:
         if len(c) > 2 and c[1] == "따라잡기":
             적힘 = True
+            ids = [x for x in (c[3] if len(c) > 3 else "").split(",") if x in 제안]
             if c[2] == "고름":
-                for x in (c[3] if len(c) > 3 else "").split(","):
-                    if x in 제안 and x not in 고름:
-                        고름.append(x)
+                고름 += [x for x in ids if x not in 고름]
                 건너뜀 = False
+            elif c[2] == "넘김":
+                고름 = [x for x in 고름 if x not in ids]
             elif c[2] == "건너뜀":
                 고름, 건너뜀 = [], True
-    for x in 목록:
+    넘김 = []
+    if 적힘:
+        넘김 = [x["id"] for x in 목록 if x["id"] not in 고름]
+        목록 = [x for x in 목록 if x["id"] in 고름]
+    for i, x in enumerate(목록):
         x["고름"] = x["id"] in 고름
+        x["차례"] = ("하는 중" if i == 0 else "다음 차례") if 적힘 else ""
     끝낸것 = [k for k in 고름 if 제안[k]["끝"]]
     return {"보일까": bool(목록) and not 건너뜀, "단계": 단계들[cur], "제안": 목록,
-            "고름": (고름 if 적힘 else None), "건너뜀": 건너뜀, "끝낸것": 끝낸것}
+            "고름": (고름 if 적힘 else None), "건너뜀": 건너뜀, "넘김": 넘김, "끝낸것": 끝낸것}
 
 
 def 적기(종류, 값=""):
     lp = _root.ledger()
     if not lp.is_file():
         sys.exit("  ⛔ 기록이 없습니다 — 등록된 프로젝트에서만 적습니다.")
-    if 종류 == "고름":
+    if 종류 in ("고름", "넘김"):
         ids = [x.strip() for x in 값.replace("·", ",").split(",") if x.strip()]
         틀림 = [x for x in ids if x not in 차례]
         if not ids or 틀림:
@@ -120,21 +126,21 @@ def 적기(종류, 값=""):
         f.write("\t".join([time.strftime("%Y-%m-%d"), "따라잡기", 종류, 값, "", "", ""]) + "\n")
     d = compute(lp)
     if 종류 == "건너뜀":
-        print("  · 따라잡기 제안을 건너뛰었습니다 — 지금 단계 일을 이어 가십시오.")
+        print("  · 지나간 단계 일은 하지 않고 넘깁니다 — 조종석에서 사라집니다. 지금 단계 일을 이어 가십시오.")
         return
-    print("  · 따라잡기 — 하는 중: " + " · ".join(x["이름"] for x in d.get("제안", []) if x.get("고름")))
+    print("  · 지나간 단계 일 — 차례: " + (" → ".join(x["이름"] for x in d.get("제안", [])) or "남은 일 없음") + " (고르지 않은 일은 조종석에서 사라집니다)")
     for x in d.get("제안", []):
-        if not x.get("고름"):
-            continue
         덧 = (" — 남은 기능: " + " · ".join(x["남은것"][:12])) if x.get("남은것") else ""
         print(f"    [모델] {x['이름']}: {x['지금']}{덧} — 먼저 brain.sh {x['안내']} 를 받아 그 차례대로 하십시오")
-    print("    [모델] 고른 차례대로 하고, 다 끝나면 지금 단계 일로 돌아가십시오. 조종석 카드는 끝날 때마다 줄어듭니다.")
+    print("    [모델] 위 차례대로 하나씩 끝내고, 다 끝나면 지금 단계 일로 돌아가십시오. 사용자가 하나를 그만두자고 하면 ledger.sh 따라잡기 넘김 <id> 로 적습니다.")
 
 
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["고름"]:
         적기("고름", " ".join(a[1:]))
+    elif a[:1] == ["넘김"]:
+        적기("넘김", " ".join(a[1:]))
     elif a[:1] == ["건너뜀"]:
         적기("건너뜀")
     else:
