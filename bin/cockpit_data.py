@@ -482,6 +482,37 @@ def _arch_out(path):
         return None
 
 
+def _비밀이름들(path):
+    b = os.path.basename(path).lower()
+    if b.endswith((".p8", ".p12", ".pem", ".key", ".keystore", ".jks")):
+        return ["__whole_file__"]
+    out = []
+    try:
+        with open(path, encoding="utf-8", errors="ignore") as fh:
+            text = fh.read(200000)
+    except Exception:
+        return []
+    import re as _r2
+    이름꼴 = _r2.compile(r"[A-Za-z_][A-Za-z0-9_.\-]*")
+    if b.endswith(".json"):
+        out = [k for k in _r2.findall(r'"([A-Za-z_][A-Za-z0-9_]*)"\s*:', text) if _r2.search(r"key|secret|token|password|credential", k, _r2.I)]
+    elif b.endswith(".plist"):
+        out = [k for k in _r2.findall(r"<key>([^<]{1,80})</key>", text) if _r2.search(r"key|secret|token|password|client_id", k, _r2.I)]
+    else:
+        for l in text.splitlines():
+            l = l.strip()
+            if not l or l.startswith(("#", "//", ";", "[")):
+                continue
+            m = _r2.match(r"(?:export\s+)?([^=:\s]+)\s*[=:]", l)
+            if m and 이름꼴.fullmatch(m.group(1)):
+                out.append(m.group(1))
+    seen = []
+    for k in out:
+        if k not in seen:
+            seen.append(k)
+    return seen[:30]
+
+
 def _ignore_detail(_r):
     import subprocess, fnmatch
     try:
@@ -499,7 +530,8 @@ def _ignore_detail(_r):
             dn[:] = []
         for f in fn:
             if any(fnmatch.fnmatch(f.lower(), p) for p in pats) and not f.endswith((".example", ".sample", ".template",
-                    ".swift", ".py", ".ts", ".tsx", ".js", ".kt", ".java", ".md", ".sh")):
+                    ".swift", ".py", ".ts", ".tsx", ".js", ".kt", ".java", ".md", ".sh",
+                    ".sql", ".jsx", ".mjs", ".cjs", ".go", ".rb", ".rs", ".dart", ".m", ".h", ".c", ".cpp", ".cs", ".php", ".html", ".css")):
                 found.append(os.path.relpath(os.path.join(dp, f), _r))
         if len(found) > 40:
             break
@@ -511,17 +543,7 @@ def _ignore_detail(_r):
     files = []
     for f in sorted(found)[:40]:
         ign = git("check-ignore", "-q", f); trk = git("ls-files", "--error-unmatch", f)
-        keys = []
-        if os.path.basename(f).startswith(".env") or f.endswith(".env"):
-            try:
-                for l in open(os.path.join(_r, f), encoding="utf-8", errors="ignore"):
-                    l = l.strip()
-                    if l and not l.startswith("#") and "=" in l:
-                        이름 = l.split("=", 1)[0].replace("export ", "").strip()
-                        if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", 이름):
-                            keys.append(이름)
-            except Exception:
-                pass
+        keys = _비밀이름들(os.path.join(_r, f))
         files.append({"파일": f, "막힘": (ign.returncode == 0) if ign else None,
                       "올라감": (trk.returncode == 0) if trk else None, "키이름": keys[:30]})
     real = None

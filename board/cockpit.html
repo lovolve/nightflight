@@ -1933,6 +1933,12 @@ var 남=[], 탈=[]; j.차례.forEach(function(s){ s.forEach(function(n){ if(!다
     if(나감.length) t+='<p class="sv-meta">'+'개인정보가 밖으로 나갑니다'+' — '+esc(나감.map(function(x){ return x['무엇']+' → '+x['어디']; }).join(' · '))+'</p>';
     return t;
   }
+  function 키말(f, 교체){
+    var ks=f['키이름']||[];
+    if(ks.length===1&&ks[0]==='__whole_file__') return 교체?' · 파일 전체가 키입니다 — 새 키를 발급받아 바꿔야 합니다':' · 파일 전체가 키입니다';
+    if(ks.length) return (교체?' · 교체할 키: ':' · 든 키: ')+ks.map(esc).join(' · ');
+    return 교체?' · 든 키 이름을 읽지 못했습니다 — 파일을 열어 확인해야 합니다':'';
+  }
   function 깃줄(꼴){
     var dc=((last.features||{})['설계점검'])||null; if(!dc) return '';
     var t='';
@@ -1942,18 +1948,21 @@ var 남=[], 탈=[]; j.차례.forEach(function(s){ s.forEach(function(n){ if(!다
     var 종=(mg&&!실)?안올림묶음(mg['규칙']||[]):null;
     var 깃제목=dc['gitignore']==null?'깃허브 업로드 제외 목록을 확인하지 못했습니다'
       :(!dc['gitignore']?'깃허브 업로드 제외 목록이 없습니다'
-      :(샘?'지금 교체해야 할 키가 '+샘+'개 있습니다'
+      :(샘?'깃허브에 공개된 비밀값 파일이 '+샘+'개 있습니다'
       :(열?'깃허브로 나갈 비밀값 파일이 '+열+'개 있습니다'
       :(비.length?'비밀값 파일 '+비.length+'개가 깃허브로 안 나갑니다'
       :'깃허브에 유출된 비밀값이 없습니다'))));
     var 깃요약='';
     var 깃몸='';
-    if(비.length) 깃몸+='<div class="pc-g">'+비.map(function(f){ var 번호만=(f['키이름']||[]).length>0 && f['키이름'].every(function(k){ return /(^|_)(ID|IDS)$/i.test(k); });
+    var 문제있음=(샘>0||열>0), 괜찮음=비.filter(function(f){ return f['막힘']&&!f['올라감']; }).length;
+    var 보일비=문제있음?비.filter(function(f){ return !(f['막힘']&&!f['올라감']); }):비;
+    if(보일비.length) 깃몸+='<div class="pc-g">'+보일비.map(function(f){ var 번호만=(f['키이름']||[]).length>0 && f['키이름'].every(function(k){ return /(^|_)(ID|IDS)$/i.test(k); });
       var 교체함=f['올라감']?확인됨('비밀값',f['파일']):'';
       var st=교체함?['nw','키 교체함 — '+교체함+' · 저장소 기록에는 파일이 남아 있음']:f['올라감']?(번호만?['nw','깃허브에 공개됨 — 번호만 들어 있음 · 저장소에서 제거 필요']:['bad','깃허브에 공개됨 — 삭제하고 키 교체 필요']):(f['막힘']?['','업로드되지 않음']:['nw','제외되지 않음']);
       var 할=교체함?'':f['올라감']?(번호만?'이 파일을 저장소에서 제외해 주세요.':'이 파일의 키를 새로 바꿔 주세요.\n저장소 기록에서 이 파일을 지워 주세요.\n교체 순서를 먼저 보여 주세요.'):(f['막힘']?'':'이 파일이 깃허브에 업로드되지 않도록 제외해 주세요.');
-      return '<span class="n'+(할?시킴(지시(['컴퓨터 상태','비밀값 파일',f['파일']],할,st[1])):'"')+'>'+esc(안올림이름(f['파일']))+'</span><span class="d '+st[0]+'">'+st[1]
-        +(f['올라감']&&!교체함&&!번호만&&(f['키이름']||[]).length?' · 교체할 키: '+f['키이름'].map(esc).join(' · '):'')+'</span>'; }).join('')+'</div>';
+      return '<span class="n'+(할?시킴(지시(['컴퓨터 상태','비밀값 파일',f['파일']],할,st[1])):'"')+'>'+esc(안올림이름(f['파일']))+'<small class="pth">'+esc(String(f['파일']).split('/').pop())+'</small></span><span class="d '+st[0]+'">'+st[1]
+        +키말(f, f['올라감']&&!교체함&&!번호만)+'</span>'; }).join('')+'</div>';
+    if(문제있음&&괜찮음) 깃몸+='<p class="pc-ex">업로드되지 않는 비밀값 파일 '+괜찮음+'개는 문제없습니다.</p>';
     var 문제=(샘>0||열>0||!dc['gitignore']);
     if(문제) return 꼴==='카드'?카드('git', 깃제목, 깃요약, true, 깃몸||'<p class="pc-ex">깃허브 업로드 제외 목록을 만들어야 합니다.</p>'):'';
     return 꼴==='줄'?'<p class="sv-meta">'+esc(깃제목)+'</p>':'';

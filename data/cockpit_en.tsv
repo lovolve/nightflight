@@ -1102,3 +1102,9 @@ AI가 지정한 상태 {n}가지({q}) — 확인이 필요합니다	{n} states s
 지나간 단계에서 고른 일	Items chosen from earlier stages
 지나간 단계에서 비어 있는 일을 저에게 보여 주세요.	Please show me the missing work from earlier stages.
 다시 재는 중	Re-measuring
+깃허브에 공개된 비밀값 파일이 {n}개 있습니다	Secrets files public on GitHub: {n}
+업로드되지 않는 비밀값 파일 {n}개는 문제없습니다.	{n} secrets files are not uploaded. They are fine.
+ · 파일 전체가 키입니다 — 새 키를 발급받아 바꿔야 합니다	 · The whole file is a key. Issue a new key and replace it
+ · 파일 전체가 키입니다	 · The whole file is a key
+ · 든 키: 	 · Keys inside:
+ · 든 키 이름을 읽지 못했습니다 — 파일을 열어 확인해야 합니다	 · Could not read the key names. Open the file to check
