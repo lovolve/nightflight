@@ -1108,3 +1108,11 @@ AI가 지정한 상태 {n}가지({q}) — 확인이 필요합니다	{n} states s
  · 파일 전체가 키입니다	 · The whole file is a key
  · 든 키: 	 · Keys inside:
  · 든 키 이름을 읽지 못했습니다 — 파일을 열어 확인해야 합니다	 · Could not read the key names. Open the file to check
+끝나면 기록에서 이 일을 닫아 주세요.	When it is done, close this item in the record.
+끝낸 일	Done
+남은 일	Open items
+리뷰 · 사용자 수	Reviews · users
+수정 단계	Fix stage
+출시 뒤 — 세 가지가 함께 진행됩니다	After launch — these three run together
+출시한 제품 · 출시 · 수정 · 출시후	Launched product · Launch · Fix · After launch
+판 기록 없음	No version record

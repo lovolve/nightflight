@@ -664,6 +664,26 @@ try:
     _스토어연결 = _sc.compute()
 except Exception:
     _스토어연결 = None
+def _출시뒤():
+    _st = [r[3] for r in rows if r[1] == "앱설정" and r[2] == "출시상태" and len(r) > 3 and r[3].strip()]
+    _함 = bool(_st and _st[-1].strip().startswith("출시함"))
+    if not (_함 or (isinstance(stage, int) and stage >= 7)):
+        return None
+    _판 = None
+    for _r in rows:
+        if _r[1] == "됐다":
+            _m = re.search(r"\d+\.\d+(?:\.\d+)?", _r[2] or "")
+            if _m and re.search(r"제출|출시|나갔|올림|올렸|배포|심사", _r[2]):
+                _판 = {"판": _m.group(0), "날": (_r[0] or "")[:10], "무엇": (_r[2] or "").split(" — ")[0][:60]}
+    if _판 is None and _st:
+        _판 = {"판": "", "날": "", "무엇": _st[-1].split(" — ")[0][:60]}
+    _남 = sum(len(per.get(i, {}).get("open", [])) for i in (6, 7, 8))
+    _끝 = sum(len(per.get(i, {}).get("done", [])) for i in (6, 7, 8))
+    return {"판": _판, "남은일": _남, "끝낸일": _끝}
+try:
+    _출시뒤자료 = _출시뒤()
+except Exception:
+    _출시뒤자료 = None
 _언어 = "en" if os.environ.get("NF_UI_LANG") == "en" else "ko"
 _번역자리 = os.path.join(os.environ["OUT"], "en.json")
 if _언어 == "en":
@@ -687,6 +707,7 @@ w("now.json", {"언어": _언어, "stuck": len(stuck), "updatedAt": datetime.dat
                "따라잡기": _따라잡기,
                "단계끝": _단계끝,
                "스토어연결": _스토어연결,
+               "출시뒤": _출시뒤자료,
                "stage": stage, "stageLabel": stage_label,
                "decisions": len(decisions), "broken": sum(1 for x in decisions if x["broken"]),
                "blocks": len(blocks), "ask": card,
