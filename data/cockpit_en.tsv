@@ -1039,12 +1039,15 @@ GB 남음	GB free
 이 컴퓨터 상태 > 	Computer status >
 조종석의 컴퓨터 상태도 갱신해 주세요.	Also update the computer status in the cockpit.
 맨 위 > 야간비행 버전	Top > Nightflight version
-새 버전을 받은 뒤 바뀐 점을 짧게 알려 주세요.	After installing the new version, briefly tell me what changed.
+방법을 찾지 말고 맨 아래 명령을 바로 실행해 주세요.	Do not look for a method. Run the command at the bottom right away.
+이 명령이 새 버전 받기 · 버전 확인 · 바뀐 점 정리까지 합니다.	This command gets the new version, checks it, and lists what changed.
+바뀐 점을 짧게 알려 주세요.	Briefly tell me what changed.
+새 버전은 클로드를 다시 연 뒤에 적용된다고 알려 주세요.	Tell me that the new version applies after I reopen Claude.
+- 위 파일이 없을 때만:	- Only if that file does not exist:
 선택지 {n}~{n}개를 장단점과 함께 물어봐 주세요.	Ask me with {n} to {n} options and their pros and cons.
 야간비행을 업데이트해 주세요.	Please update Nightflight.
 이 항목을 정해야 합니다.	This item needs a decision.
 제가 고르면 결정으로 기록해 주세요.	Once I choose, record it as a decision.
-조종석 맨 위의 버전이 새 버전으로 바뀌었는지 확인해 주세요.	Check that the version at the top of the cockpit shows the new version.
 » 화면	» `화면`
 기록: ledger.sh 앱설정 이미한것 «	Record it: `ledger.sh 앱설정 이미한것` «
 기록: ledger.sh 조종석표시 «	Record it: `ledger.sh 조종석표시` «

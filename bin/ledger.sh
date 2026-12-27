@@ -189,7 +189,7 @@ case "$KIND" in
   화면문구|조종석|조종석동의|조종석반영|조종석준비|조종석지금|카드|show) _NFP="$(nf_part cockpit)" || exit 1; . "$_NFP" ;;
   피함|대신|막음|됐다|못함|이어받기|시도|시도목록|하는중|하는중끝|찾음|준비끝|묶음|다음|표준|배운것|표준목록|못함목록|남은것|남은것목록|끝냄) _NFP="$(nf_part work)" || exit 1; . "$_NFP" ;;
   결정|결정목록|되돌림|틀린전제|전제점검|전제바뀜|전제해소|묶임) _NFP="$(nf_part decision)" || exit 1; . "$_NFP" ;;
-  단계|단계연결|단계확인|검증|설계|빠진기능|갈래|단계옮김) _NFP="$(nf_part stage)" || exit 1; . "$_NFP" ;;
+  단계|단계연결|단계확인|검증|설계|빠진기능|빠진기능목록|갈래|단계옮김) _NFP="$(nf_part stage)" || exit 1; . "$_NFP" ;;
   검증닫기|상태설명|기능연결|기능추가|세부기능|세부빼기|세부옮김|세부상태|세부이름|조종석표시|설계표|화면|화면그림|화면요소|화면이동|화면종류|화면이름|화면언제|화면하는일|화면갈림|화면상태|화면상태비움|화면요소빼기|화면일|화면일빼기|화면빼기|기능빼기|화면문제|설치전|설치전확인|기능설명|세부언제|가져오기|기능진척|영향|제품소개|화면없음|독립|상태|상태목록|영향목록|고치기전) _NFP="$(nf_part design_table)" || exit 1; . "$_NFP" ;;
   한국절차|사람확인|앱설정묻기|앱설정|앱설정보기|규정나이|관문|기다림|문의권함|기다림끝|풀림|없어짐) _NFP="$(nf_part launch)" || exit 1; . "$_NFP" ;;
   낱말묻기|아는낱말|아는말인가|풀어쓸말|낱말올림|사전예방|호칭) _NFP="$(nf_part words)" || exit 1; . "$_NFP" ;;
@@ -222,7 +222,16 @@ case "$KIND" in
   기여동의|기여후보|기여|기여목록|기여취소) _NFP="$(nf_part contribution)" || exit 1; . "$_NFP" ;;
 
   *)
-    case "${1:-}" in ""|-h|--help|help|도움말) _nf_rc=0 ;; *) echo "모르는 명령입니다: $1" >&2; _nf_rc=2 ;; esac
+    case "${1:-}" in ""|-h|--help|help|도움말) _nf_rc=0 ;; *) echo "모르는 명령입니다: $1" >&2; _nf_rc=2
+      _nf_near="$(python3 -I -c '
+import difflib, re, sys
+이름 = set()
+for l in open(sys.argv[1], encoding="utf-8"):
+    m = re.match(r"  ([가-힣|]+)\)", l)
+    if m: 이름 |= set(m.group(1).split("|"))
+print(" · ".join(difflib.get_close_matches(sys.argv[2], sorted(이름), 3, 0.6)))' "$0" "$1" 2>/dev/null)"
+      [ -n "$_nf_near" ] && echo "  [모델] 비슷한 명령이 있습니다: $_nf_near — 이름만 다른 것일 수 있습니다. 확인하지 않고 «이 버전에 없는 기능»이라고 말하거나 그 일을 건너뛰지 마십시오." >&2
+      ;; esac
     _nf_help="$(awk '/^#   사용:/{f=1} f && !/^#/{exit} f && (/ledger\.sh / || /^# +--/ || /^#   [^ 🔴⭐⛔⚠(]/)' "$0" \
       | sed -e 's/^# \{0,1\}//' -e 's/ *([^()]*design\/[^()]*)//g')"
     [ -z "$_nf_help" ] && [ -f "$NF_PYDIR/../data/ledger_help.txt" ] && _nf_help="$(cat "$NF_PYDIR/../data/ledger_help.txt")"

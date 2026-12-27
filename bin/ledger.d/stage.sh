@@ -67,6 +67,16 @@ print(" · ".join(sorted({r["기능"] for r in P.읽기() if str(r["단계"]).st
         echo "  · 이 단계에서 받을 수 있는 안내: $_GL"
         echo "    지금 하는 일에 맞는 것을 골라 바로 받으십시오: brain.sh $_SN <갈래>"
       fi
+      if NF_LEDGER="$STATE" python3 -I "$NF_PYDIR/../tools/stage_end.py" 크롬확장인가 2>/dev/null; then
+        _CXT="$(printf '%s\n' "$_GL" | tr '·,' '\n\n' | sed 's/^ *//; s/ *$//' | grep '크롬확장$' | head -1)"
+        _CXB=""; [ -n "$_CXT" ] && _CXB="$(NF_BRAIN_TIMEOUT=6 "$_BR" "$_SN" "$_CXT" 2>/dev/null)"
+        if printf '%s' "$_CXB" | grep -q 'developer.chrome.com'; then
+          echo "  · [모델] 크롬 확장 프로그램에만 있는 규칙입니다. 이 단계에서 지키고, 사용자가 정할 것만 여쭈십시오."
+          printf '%s\n' "$_CXB" | sed 's/^/    /'
+        elif [ "$_SN" != 0 ] && [ "$_SN" != 2 ]; then
+          echo "  · [모델] 크롬 확장 안내를 받지 못했습니다. developer.chrome.com/docs/webstore 의 공식 문서를 직접 확인하고 진행하십시오."
+        fi
+      fi
       if { [ "$_SN" = 1 ] || [ "$_SN" = 3 ]; } && ! awk -F'\t' '$2=="빠진기능"{f=1} END{exit !f}' "$STATE" 2>/dev/null; then
         _MF="$(NF_BRAIN_TIMEOUT=6 "$_BR" 3 설계-처방/빠진기능 2>/dev/null)"
         if printf '%s' "$_MF" | grep -q '| 항목 |'; then
@@ -191,6 +201,17 @@ NFPY
     printf '%s\t빠진기능\t%s\t%s\t%s\n' "$(date +%F)" "$WHAT" "$ANS" "$WHY" >> "$STATE"
     echo "  · 기록에 남김 [빠진 기능·$ANS] $WHAT"
     [ "$ANS" = 넣음 ] && echo "    설계표에도 넣으십시오: ledger.sh 기능추가 4 \"$WHAT\""
+    ;;
+
+  빠진기능목록)
+    awk -F'\t' '$2=="빠진기능"&&$3!=""{ if(!($3 in a)) o[++n]=$3; a[$3]=$4 " — " $5 } END{ if(n) print "  정한 것 " n "줄"; for(i=1;i<=n;i++) print "  ✓ " o[i] ": " a[o[i]]; if(!n) print "  · 아직 정한 줄이 없습니다." }' "$STATE" 2>/dev/null
+    _MF="$(NF_BRAIN_TIMEOUT=6 "$NF_PYDIR/brain.sh" 3 설계-처방/빠진기능 2>/dev/null)"
+    if printf '%s' "$_MF" | grep -q '| 항목 |'; then
+      printf '%s\n' "$_MF" | sed 's/^/    /'
+      echo "  [모델] 위 표에서 아직 안 정한 줄만 정하십시오. 줄마다: ledger.sh 빠진기능 \"<항목>\" 넣음|해당없음|다음번 \"<왜>\". 넣음이면 기능추가 4 도 하십시오."
+    else
+      echo "  ⚠️ 점검표를 서버에서 못 받았습니다. 점검이 끝난 것이 아닙니다 — 잠시 뒤 다시 부르십시오."
+    fi
     ;;
 
   갈래)

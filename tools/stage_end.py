@@ -140,7 +140,7 @@ def 조건(idx, lp=None):
         out.append({"이름": "화면 설계서", "됨": bool(화면), "지금": "있음" if 화면 else "없음"})
         빠진 = sum(1 for c in 줄 if len(c) > 3 and c[1] == "빠진기능")
         out.append({"이름": "빠진 기능 점검(다들 있는 기능을 줄마다 정함)", "됨": 빠진 > 0, "지금": "%d줄 정함" % 빠진 if 빠진 else
-                    "아직 — 점검표 받기: brain.sh 3 설계-처방/빠진기능 · 서버에 못 닿으면: ledger.sh 빠진기능 점검표 다음번 \"서버에 못 닿아 다음에 받음\""})
+                    "아직 — 점검표 받기: ledger.sh 빠진기능목록 · 서버에 못 닿으면: ledger.sh 빠진기능 점검표 다음번 \"서버에 못 닿아 다음에 받음\""})
         개발 = sorted({r["기능"] for r in 표줄 if str(r["단계"]).strip() == "4"})
         if 개발:
             try:
@@ -239,6 +239,9 @@ if __name__ == "__main__":
     if a[:1] == ["앱설정빈것"]:
         print(" · ".join(앱설정빈것()))
         sys.exit(0)
+    if a[:1] == ["크롬확장인가"]:
+        값 = [c[3] for c in _줄들(_기록()) if len(c) > 3 and c[1] == "앱설정" and c[2] == "플랫폼"]
+        sys.exit(0 if 값 and "크롬 확장" in 값[-1] else 1)
     if a[:1] == ["진단빈것"]:
         print(" · ".join(진단빈것()))
         sys.exit(0)

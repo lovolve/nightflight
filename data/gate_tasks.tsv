@@ -24,3 +24,7 @@
 29	Developer ID 인증서를 만들고 앱을 애플 공증에 올리십시오. 앱스토어로 내면 샌드박스를 켜십시오.	https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution
 30	Microsoft Store에 회사 개발자 계정을 만드십시오.	https://learn.microsoft.com/en-us/windows/apps/publish/partner-center/open-a-developer-account
 31	Steamworks에 가입하고 등록비를 내고 세금 · 은행 서류를 내십시오.	https://partner.steamgames.com/steamdirect
+32	크롬 웹 스토어 개발자 대시보드에서 등록비를 내고 구글 계정의 2단계 인증을 켜십시오.	https://developer.chrome.com/docs/webstore/register
+33	개발자 대시보드의 개인정보 탭에서 목적 · 권한 이유 · 다루는 정보 · 처리방침 주소를 채우십시오.	https://developer.chrome.com/docs/webstore/cws-dashboard-privacy
+34	개발자 대시보드에서 판매자인지 아닌지 고르고 확인을 받으십시오.	https://developer.chrome.com/docs/webstore/program-policies/trader-disclosure
+35	개발자 대시보드에서 확장을 심사에 제출하십시오.	https://developer.chrome.com/docs/webstore/publish

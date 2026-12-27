@@ -20,7 +20,7 @@ Keep every confirmed feature in the design table. Create its slots now: stage, t
 - Line 4 prints the list to get confirmed.
 
 - Get the user to confirm the list you made. What goes in and what is cut is the user's decision.
-- When you enter planning or design, a checklist of features most apps have but plans often miss arrives. Propose the rows that apply **before the user asks**, and record each answer: `ledger.sh 빠진기능 "<item>" 넣음|해당없음|다음번 "<why>"`. Without these records, the missing-features check shows as unfinished when you close the Design stage.
+- When you enter planning or design, a checklist of features most apps have but plans often miss arrives. Propose the rows that apply **before the user asks**, and record each answer (see the checklist again with `ledger.sh 빠진기능목록`): `ledger.sh 빠진기능 "<item>" 넣음|해당없음|다음번 "<why>"`. Without these records, the missing-features check shows as unfinished when you close the Design stage.
 - The cockpit's progress shows how far these slots are filled. Never report progress from the log of finished work.
 
 ## Screen flow: the cockpit's "screen flow" is drawn from these commands

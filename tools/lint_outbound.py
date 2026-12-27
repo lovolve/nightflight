@@ -19,6 +19,7 @@ def _안나감():
 
 SKIP = {
     "tools/asc.py": "애플 App Store Connect — 사용자 자기 데이터",
+    "tools/update_self.py": "공개 저장소의 버전 설명만 읽는다 — 아무것도 안 보낸다",
     "tools/version_check.py": "공개 저장소의 버전 글자만 읽는다 — 아무것도 안 보낸다",
     "tools/gplay.py": "구글 플레이 — 사용자 자기 데이터",
     "tools/verify_upload.sh": "같은 것(올라갔는지 확인)",

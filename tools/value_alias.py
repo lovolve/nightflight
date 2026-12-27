@@ -13,7 +13,7 @@ import sys
 짝 = {
     "*": [(r"(not sure( yet)?|don'?t know|unknown|unsure|no idea|tbd|undecided|i'?m not sure)", "모름")],
     "플랫폼": [(r"(iphone|ios|apple)( app)?", "iPhone"), (r"(android|google play)( app)?", "안드로이드"),
-             (r"(web|website|web ?site|web app|browser)", "웹"), (r"plug-?in", "플러그인"),
+             (r"(web|website|web ?site|web app|browser)", "웹"), (r"(chrome |browser )?extensions?|chrome web store|크롬 ?확장( ?프로그램)?", "크롬 확장"), (r"plug-?in", "플러그인"),
              (r"(mac|macos)( app)?", "맥 앱"), (r"windows( app)?", "윈도우 앱"),
              (r"(game store|steam|console)", "게임 상점"), (r"(not (in|on) (a|any) store|no store|not publishing)", "스토어에 안 낸다")],
     "돈받기": [(r"(in-?app( purchase)?|inside the app|iap)", "앱안에서"), (r"(outside( the app)?|external|web checkout)", "밖에서"),
