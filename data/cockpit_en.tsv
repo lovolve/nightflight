@@ -1116,3 +1116,16 @@ AI가 지정한 상태 {n}가지({q}) — 확인이 필요합니다	{n} states s
 출시 뒤 — 세 가지가 함께 진행됩니다	After launch — these three run together
 출시한 제품 · 출시 · 수정 · 출시후	Launched product · Launch · Fix · After launch
 판 기록 없음	No version record
+한 줄 소개	One-line summary
+제품 소개	Product summary
+앱 설정	App settings
+실패 정책	What happens when something fails
+만드는 방식	How it is built
+인터넷이 끊기면 어떻게 합니까?	What happens when the internet drops?
+결제가 실패하면 어떻게 합니까?	What happens when a payment fails?
+휴대폰을 바꾸거나 다시 설치하면 기록을 어떻게 합니까?	What happens to their data when they change phones or reinstall?
+두 사람이나 두 기기가 같은 것을 동시에 고치면 어떻게 합니까?	What happens when two people or two devices edit the same thing at once?
+AI가 답을 못 주면 어떻게 합니까?	What happens when the AI cannot answer?
+사진이나 파일 올리기가 실패하면 어떻게 합니까?	What happens when a photo or file upload fails?
+사용자가 지운 것을 되돌릴 수 있게 합니까?	Can users undo something they deleted?
+기획 기록	Planning notes

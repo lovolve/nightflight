@@ -811,6 +811,45 @@ def _기록낮춤():
     return {k: v for k, v in out.items() if v}
 
 
+소개칸 = (("한줄", "한 줄 소개"), ("누구", "대상 고객"), ("문제", "해결할 문제"), ("대안", "현재 대안"), ("왜지금", "왜 지금인가"),
+         ("해결", "해결 방법"), ("뺄것", "첫 버전 제외 범위"), ("성공기준", "성공 기준"), ("첫사용자", "초기 사용자 확보 채널"), ("수익", "수익 모델"))
+소개필수 = ("한줄", "누구", "문제")
+
+
+def _기획채움(rows):
+    if any(str(r["단계"]).strip() == "1" for r in rows):
+        return []
+    lp = _file().with_name("ledger.tsv")
+    소개, 설정, 정책 = {}, {}, {}
+    try:
+        for l in lp.read_text(encoding="utf-8", errors="replace").splitlines():
+            c = l.split("\t")
+            if len(c) > 3 and c[2].strip() and c[3].strip():
+                칸 = {"제품소개": 소개, "앱설정": 설정, "실패정책": 정책}.get(c[1])
+                if 칸 is not None:
+                    칸[c[2]] = (c[3].strip(), c[0][:10])
+    except OSError:
+        return []
+    if not 소개:
+        return []
+
+    def 줄(묶음, 이름, 답):
+        return {"단계": "1", "기능": 묶음, "세부기능": 이름, "상태": "완료" if 답 else "시작 전",
+                "이름표": 답[0] if 답 else "", "출처": "기획 기록", "바뀐날": 답[1] if 답 else ""}
+    out = [줄("제품 소개", 이름, 소개.get(k)) for k, 이름 in 소개칸 if k in 소개 or k in 소개필수]
+    try:
+        import stage_end as _se
+        out += [줄("앱 설정", 이름, 설정.get(k)) for k, 이름 in _se.앱설정칸.items()]
+    except Exception:
+        pass
+    try:
+        import failure_plan as _fp
+        out += [줄("실패 정책", x["질문"], 정책.get(x["번호"])) for x in _fp.해당정책(lp)]
+    except Exception:
+        pass
+    return out
+
+
 def compute():
     rows = 읽기()
     _설명 = 설명읽기()
@@ -826,7 +865,7 @@ def compute():
         if d and r["상태"] == "완료" and (r.get("바뀐날") or "") <= d:
             r["상태"], r["이름표"] = "확인 필요", "확인 안 함"
     per = {}
-    for r in rows:
+    for r in rows + _기획채움(rows):
         st = per.setdefault(r["단계"], {"기능들": [], "_i": {}})
         if r["기능"] not in st["_i"]:
             st["_i"][r["기능"]] = len(st["기능들"])

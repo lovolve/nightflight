@@ -1708,11 +1708,13 @@ header, .n-meta{padding-inline:16px}
       +있칸.map(function(k){ return '<div class="kv"><span class="k">'+k[1]+'</span><span class="v">'+esc(소[k[0]])+'</span></div>'; }).join('')+'</div>';
     var 정기=((last.piled||{}).decisions||[]).filter(function(x){return x['항목'];}).slice().reverse(), 세부기=[];
     (p['기능들']||[]).forEach(function(f){ f['세부'].forEach(function(z){ 세부기.push(z); }); });
-    t+=안정함상자()+정한것상자(p, 짝짓기(세부기, 정기, function(x){ return x['항목']+' '+x['값']; }, 100), '기획 결정 사항');
+    var 채움=(p['기능들']||[]).some(function(f){ return f['세부'].some(function(z){ return z['출처']==='기획 기록'; }); });
+    var 볼p=채움?{'기능들':p['기능들'].filter(function(f){ return f['기능']!=='제품 소개'; })}:p;
+    t+=안정함상자()+정한것상자(볼p, 짝짓기(세부기, 정기, function(x){ return x['항목']+' '+x['값']; }, 100), '기획 결정 사항');
     var 남=[]; (p['기능들']||[]).forEach(function(f){ f['세부'].forEach(function(z){ if(z['상태']!=='완료') 남.push(z); }); });
     if(남.length) t+='<p class="sv-group">미결정 사항</p>'+남.map(function(z){ return '<div class="sv-row sv-act" role="button" tabindex="0" data-say="'+esc(지시(['기획 단계','미결정 사항',z['이름']],'이 항목을 정하려고 합니다.\n무엇을 결정해야 하는지와 선택할 수 있는 안을 먼저 보여 주세요.',z['상태']+(z['이름표']?' — '+z['이름표']:'')))+'"><i class="nw">○</i><span class="nm">'+esc(z['이름'])+(z['이름표']?' <span class="dim">— '+esc(z['이름표'])+'</span>':'')+'</span><span class="pill nw">정하기</span></div>'; }).join('');
     var 정=보일결정().filter(기획결정인가);
-    if(정.length && !(p['기능들']||[]).length) t+='<p class="sv-group">결정 사항</p>'+정.map(function(x){ return '<div class="sv-q"><span class="k">'+esc(x['항목'])+'</span><span class="v">'+esc(x['값'])+'</span><span class="d">'+날(x.at)+'</span></div>'; }).join('');
+    if(정.length && (채움 || !(p['기능들']||[]).length)) t+='<p class="sv-group">결정 사항</p>'+정.map(function(x){ return '<div class="sv-q"><span class="k">'+esc(x['항목'])+'</span><span class="v">'+esc(x['값'])+'</span><span class="d">'+날(x.at)+'</span></div>'; }).join('');
     return t;
   }
   function 판매뒤인가(z){ return !!z['때'] || /구매|판매 뒤|출시 뒤|첫 결제/.test(String(z['이름표']||'')); }
