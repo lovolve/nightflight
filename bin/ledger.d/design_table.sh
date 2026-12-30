@@ -168,6 +168,7 @@ sys.exit(0 if os.environ["NFF"] in D.설계표기능() else 1)'; then
     if [ "$_N" != 1 ]; then echo "  ⛔ 그 글이 든 검증 기록이 ${_N}건입니다. 한 건만 고르도록 글을 더 적어 주십시오." >&2; exit 1; fi
     printf '%s\t검증닫음\t%s\t%s\n' "$(date +%F)" "$(printf '%s' "$_F" | tr '\t\n' '  ')" "$(printf '%s' "$_G" | tr '\t\n' '  ')" >> "$STATE"
     echo "  · 닫았습니다 — $_F"
+    python3 -I "$NF_PYDIR/../tools/plan.py" 검증짝닫기 "$_F" "$_G" || true
     ;;
   상태설명)
     _F="${2:?어느 기능인가}"; _G="${3:?무엇을 나눠 무엇이 안 꼬이는지 사용자가 겪는 일로 한 문장}"

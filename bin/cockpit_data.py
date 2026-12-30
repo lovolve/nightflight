@@ -788,7 +788,7 @@ try:
     _gp = os.path.join(os.environ.get("TOOLS", ""), "gates.py")
     _gs = _ilu.spec_from_file_location("_gp", _gp)
     _gm = _ilu.module_from_spec(_gs); _gs.loader.exec_module(_gm)
-    w("gates.json", _gm.compute(os.environ.get("STATE"), os.environ.get("PERSON")))
+    w("gates.json", _gm.compute(os.environ.get("STATE"), os.environ.get("PERSON"), 연결확인=True))
 except Exception as _e:
     w("gates.json", {"못쟀다": "못봤음", "총": 0, "걸림": [], "안걸림": 0,
                      "모름": [], "두뇌있음": False, "오늘신청": [], "제출뒤": [],

@@ -408,6 +408,17 @@ def 조종석표시(기능, 세부, 누름):
     세부상태(기능, _세, 상태, 직접확인말 if 상태 == "완료" else (넘긴확인말 if 상태 == "넘어감" and _칸 == {"2"} else ""), 사용자가눌렀다=True)
 
 
+def 검증짝닫기(글, 까닭):
+    짝 = set()
+    for l in _file().with_name("ledger.tsv").read_text(encoding="utf-8").splitlines():
+        c = l.split("\t")
+        if len(c) > 4 and c[1] == "검증" and c[4] == "치명적" and 글 in c[2]:
+            짝.add(c[2].split(" — ")[0].strip())
+    for r in 읽기():
+        if r["단계"] == "2" and r["세부기능"] in 짝 and r["상태"] not in ("완료", "넘어감"):
+            세부상태(r["기능"], r["세부기능"], "완료", "가설과 다름 — 정한 것: " + 까닭)
+
+
 def 세부상태(기능, 세부, 상태, 이름표="", 사용자가눌렀다=False):
     if 상태 not in 상태들:
         sys.exit("  ⛔ 상태는 여섯 중 하나입니다: " + " · ".join(상태들))
@@ -949,6 +960,8 @@ if __name__ == "__main__":
             세부이름(a[1], a[2], a[3])
         elif cmd == "조종석표시" and len(a) == 4:
             조종석표시(a[1], a[2], a[3])
+        elif cmd == "검증짝닫기" and len(a) == 3:
+            검증짝닫기(a[1], a[2])
         elif cmd == "세부상태" and len(a) in (4, 5):
             세부상태(a[1], a[2], a[3], a[4] if len(a) == 5 else "")
         elif cmd == "설치전" and len(a) == 4:

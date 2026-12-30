@@ -131,7 +131,7 @@ def _judger(axes, asked):
 범위밖 = "사업자 신고 · 개인정보 보호법 · 게임 등급분류처럼 나라마다 다른 법은 이 도구가 다루지 않습니다(앱스토어 연령 등급 설문은 AI가 대신 넣고, 구글 플레이 콘텐츠 등급 설문은 직접 하십시오)"
 
 
-def compute(state=None, person=None, gates=None, brain=None, 플랫폼필요=True) -> dict:
+def compute(state=None, person=None, gates=None, brain=None, 플랫폼필요=True, 연결확인=False) -> dict:
     gp = Path(gates) if gates else _GATES
     if not gp.is_file():
         return {"못쟀다": "판정표없음", "총": 0, "걸림": [], "안걸림": 0,
@@ -141,6 +141,14 @@ def compute(state=None, person=None, gates=None, brain=None, 플랫폼필요=Tru
     axes, when = {}, {}
     _load(axes, when, state, 1, 2, 3, 0)
     _load(axes, when, person, None, 1, 2, 0)
+    if 연결확인 and state and not os.environ.get("NF_NO_STORE_LINK") and re.search("iPhone|맥 앱", axes.get("플랫폼", "")) and "애플가입" not in axes.get("이미한것", ""):
+        try:
+            import store_connection
+            if store_connection._애플(Path(state).resolve().parent.parent) == "연결됨":
+                앞 = axes.get("이미한것", "").strip()
+                axes["이미한것"] = "애플가입" if 앞 in ("", "없음", "모름") else 앞 + "·애플가입"
+        except Exception:
+            pass
     asked = set(axes)
     if not asked or (플랫폼필요 and "플랫폼" not in asked):
         return {"못쟀다": "안물어봤음", "총": 0, "걸림": [], "안걸림": 0,
@@ -317,7 +325,7 @@ def _끝낸절차빼기(d: dict, state) -> int:
 
 if __name__ == "__main__":
     import json
-    d = compute(os.environ.get("STATE"), os.environ.get("PERSON"))
+    d = compute(os.environ.get("STATE"), os.environ.get("PERSON"), 연결확인=True)
     if "--json" in sys.argv:
         print(json.dumps(d, ensure_ascii=False, indent=1))
     else:

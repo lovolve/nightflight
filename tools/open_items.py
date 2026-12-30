@@ -90,6 +90,28 @@ def 모으기(st: Path) -> list:
                             "명령": f'ledger.sh 세부상태 "{p["기능"]}" "{p["세부기능"]}" 완료 "<무엇으로 확인했나>"'})
     except Exception:
         pass
+    닫음 = [r[2] for r in rows if r[1] == "검증닫음" and r[2].strip()]
+    for r in rows:
+        if r[1] == "검증" and r[4] == "치명적" and not any(k in r[2] for k in 닫음):
+            out.append({"종류": "주요 문제", "이름": r[2], "명령": f'ledger.sh 검증닫기 "{r[2]}" "<사용자가 어떻게 하기로 했나>"'})
+    if any(r[1] == "단계" for r in rows):
+        try:
+            import stage_end
+            for k, 이름 in stage_end.진단질문칸.items():
+                if 이름 in stage_end.앱설정빈것(st / "ledger.tsv", {k: 이름}):
+                    out.append({"종류": "제품 질문", "이름": 이름, "명령": f'ledger.sh 앱설정 {k} "<답 — 코드와 정한 것에 없으면 사용자에게 묻는다>"'})
+        except Exception:
+            pass
+    문구 = {}
+    try:
+        for l in (st / "item-labels.tsv").read_text(encoding="utf-8").splitlines():
+            c = l.split("\t")
+            if len(c) > 1 and c[1].strip() and not l.startswith("#"):
+                문구[c[0]] = c[1].strip()
+    except OSError:
+        pass
+    for it in out:
+        it["화면"] = 문구.get(it["이름"], "")
     return out
 
 
@@ -101,7 +123,7 @@ def 닿는(글: str, items: list, 뺄="", 뺄종류="") -> list:
     for it in items:
         if (뺄 and it["이름"] == 뺄) or (뺄종류 and it["종류"] == 뺄종류):
             continue
-        if it["종류"] in ("출시 절차", "기다리는 신청"):
+        if it["종류"] in ("출시 절차", "기다리는 신청", "주요 문제", "제품 질문"):
             continue
         이름말 = _낱말(it["이름"].split("›")[-1] if it["종류"] == "설계표" else it["이름"])
         hit = [w for w in 이름말 if w in 글 or any(w in g or (len(g) >= 3 and g in w) for g in 글말)]
@@ -132,7 +154,7 @@ def main(a) -> int:
                 print(f"           {it['명령']}")
         return 0
     이름 = a[1] if len(a) > 1 else ""
-    xs = [it for it in items if not 이름 or _겹(이름, it["이름"])] if 이름 else items
+    xs = [it for it in items if not 이름 or _겹(이름, it["이름"]) or _겹(이름, it["화면"])] if 이름 else items
     if 이름 and not xs:
         xs = 닿는(이름, items)
     if not xs:
