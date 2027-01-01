@@ -371,6 +371,8 @@ def 세부이름(기능, 옛, 새):
         r["세부기능"] = 새
     쓰기(rows)
     _딸린줄치우기(기능, 옛, 새세부=새)
+    import independent_check
+    independent_check.이름옮김(기능, 옛, 새)
     화 = _화면파일()
     if 화.exists():
         줄 = 화.read_text(encoding="utf-8").split("\n")

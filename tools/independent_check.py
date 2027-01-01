@@ -69,7 +69,7 @@ def 읽기() -> dict:
     return out
 
 
-def _적기(기능, 세부, 상태, 근거="", 열쇠="", 확인말=""):
+def _적기(기능, 세부, 상태, 근거="", 열쇠="", 확인말="", 날=""):
     p = _파일()
     p.parent.mkdir(parents=True, exist_ok=True)
     새 = not p.exists()
@@ -77,7 +77,7 @@ def _적기(기능, 세부, 상태, 근거="", 열쇠="", 확인말=""):
         if 새:
             f.write("# 독립 확인 — 날 ⇥ 기능 ⇥ 세부기능 ⇥ 대기|통과|실패|사람 ⇥ 근거 ⇥ 열쇠 ⇥ 코딩한 AI가 적은 확인 (tools/independent_check.py 가 쓴다)\n")
         f.write("\t".join(x.replace("\t", " ").replace("\n", " ") for x in
-                          (date.today().isoformat(), 기능, 세부, 상태, 근거, 열쇠, 확인말)) + "\n")
+                          (날 or date.today().isoformat(), 기능, 세부, 상태, 근거, 열쇠, 확인말)) + "\n")
 
 
 def 중요한가(기능) -> bool:
@@ -132,6 +132,16 @@ def 연결() -> dict:
     except OSError:
         return {}
     return {(c[1], c[2]): [x for x in c[3].split("|") if x] for c in ((l.split("\t") + [""] * 5) for l in 줄들) if c[0] and not c[0].startswith("#")}
+
+
+def 이름옮김(기능, 옛, 새):
+    v = 읽기().get((기능, 옛))
+    if v:
+        _적기(기능, 새, v["상태"], v["근거"], v["열쇠"], v["확인말"], v["날"])
+    이은 = 연결().get((기능, 옛))
+    if 이은 is not None:
+        with open(_연결파일(), "a", encoding="utf-8") as f:
+            f.write("\t".join((date.today().isoformat(), 기능, 새, "|".join(이은), "이름을 바꿈")) + "\n")
 
 
 def _저장소():
