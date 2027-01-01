@@ -12,6 +12,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/python_ok.sh" 2>/dev/null && { nf_python_ok || exit 0; }
 IN="$(python3 -I "$HERE/hook_in.py" 2>/dev/null)" || IN="$(cat 2>/dev/null || true)"
 
+. "$HERE/hook_project.sh" 2>/dev/null && nf_hook_follow "$(printf '%s' "$IN" | nf_hook_cwd)"
 _nf_sid="$(printf '%s' "$IN" | python3 -I -c 'import json,sys
 try: print(str((json.load(sys.stdin) or {}).get("session_id") or "").replace("\n",""))
 except Exception: pass' 2>/dev/null)"

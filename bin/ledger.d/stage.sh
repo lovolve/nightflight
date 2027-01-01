@@ -1,11 +1,50 @@
 LC_ALL=C; export LC_ALL
+nf_stage_guides() {
+  _BR="$NF_PYDIR/brain.sh"
+  if [ -n "$_SN" ] && [ -x "$_BR" ] && [ -n "${NF_BRAIN_BASE:-}" ] && [ -n "${NF_DOORKEY:-}" ] && [ -z "${NF_NO_BRAIN_LIST:-}" ]; then
+    _GL="$(NF_BRAIN_TIMEOUT=4 "$_BR" "$_SN" --목록 2>/dev/null)"
+    case "$_GL" in *"못 받았습니다"*|*"could not"*|*"Could not"*) echo "$_GL"; _GL="" ;; esac
+    if [ -n "$_GL" ]; then
+      echo "  · 이 단계에서 받을 수 있는 안내: $_GL"
+      echo "    지금 하는 일에 맞는 것을 골라 바로 받으십시오: brain.sh $_SN <갈래>"
+    fi
+    if NF_LEDGER="$STATE" python3 -I "$NF_PYDIR/../tools/stage_end.py" 크롬확장인가 2>/dev/null; then
+      _CXT="$(printf '%s\n' "$_GL" | tr '·,' '\n\n' | sed 's/^ *//; s/ *$//' | grep '크롬확장$' | head -1)"
+      _CXB=""; [ -n "$_CXT" ] && _CXB="$(NF_BRAIN_TIMEOUT=6 "$_BR" "$_SN" "$_CXT" 2>/dev/null)"
+      if printf '%s' "$_CXB" | grep -q 'developer.chrome.com'; then
+        echo "  · [모델] 크롬 확장 프로그램에만 있는 규칙입니다. 이 단계에서 지키고, 사용자가 정할 것만 여쭈십시오."
+        printf '%s\n' "$_CXB" | sed 's/^/    /'
+      elif [ "$_SN" != 0 ] && [ "$_SN" != 2 ]; then
+        echo "  · [모델] 크롬 확장 안내를 받지 못했습니다. developer.chrome.com/docs/webstore 의 공식 문서를 직접 확인하고 진행하십시오."
+      fi
+    fi
+    if { [ "$_SN" = 1 ] || [ "$_SN" = 3 ]; } && ! awk -F'\t' '$2=="빠진기능"{f=1} END{exit !f}' "$STATE" 2>/dev/null; then
+      _MF="$(NF_BRAIN_TIMEOUT=6 "$_BR" 3 설계-처방/빠진기능 2>/dev/null)"
+      if printf '%s' "$_MF" | grep -q '| 항목 |'; then
+        echo "  · [모델] 다들 있는데 기획에서 빠지는 기능 점검표입니다. 사용자가 말하지 않았어도 이 앱에 해당하는 줄을 먼저 제안하십시오."
+        echo "    코드 · 기록 · 앱 종류로 알 수 있는 줄은 알려 드리고, 남은 줄만 data/asking.md 대로 «이 기능도 필요합니다 — 넣겠습니까»로 여쭈십시오."
+        echo "    답을 줄마다 적으십시오: ledger.sh 빠진기능 \"<항목>\" 넣음|해당없음|다음번 \"<왜 — 사용자 말씀 또는 근거>\". 넣음이면 기능추가 4 도 하십시오."
+        printf '%s\n' "$_MF" | sed 's/^/    /'
+      fi
+    fi
+  fi
+}
+nf_stage_stop() {
+  echo "  · 단계 기록은 그대로입니다. 지금 이 단계의 일을 하고 있다면 아래 안내는 먼저 보십시오." >&2
+  nf_stage_guides
+  exit 1
+}
 case "$KIND" in
 
   단계)
     NAME="${2:?단계 이름 — 0. 진단 · 1. 기획 · 2. 검증 · 3. 설계 · 4. 개발 · 5. 테스트 · 6. 출시 · 7. 수정 · 8. 출시후}"
+    _nf_imp=""; NF_LEDGER="$STATE" python3 -I "$NF_PYDIR/../tools/stage_end.py" 첫가져오기 2>/dev/null && _nf_imp=1
     _WHY=""; [ "${3:-}" = "--이유" ] && _WHY="${4:-}"
     _SN=$(NF_LEDGER="$STATE" python3 -I "$NF_PYDIR/../tools/stage_end.py" 번호 "$NAME" 2>/dev/null) || _SN=""
-    NF_LEDGER="$STATE" python3 -I "$NF_PYDIR/../tools/stage_end.py" 넘기 "$NAME" "$_WHY" || exit 1
+    NF_LEDGER="$STATE" python3 -I "$NF_PYDIR/../tools/stage_end.py" 넘기 "$NAME" "$_WHY"; _nf_rc=$?
+    [ "$_nf_rc" = 2 ] && exit 1
+    [ "$_nf_rc" = 0 ] || nf_stage_stop
+    _DEBT=""
     if [ "$_SN" = 4 ] && ! printf '%s\n' "$@" | grep -qx -- '--물었음' && ! NF_LEDGER="$STATE" python3 -I "$NF_PYDIR/../tools/stage_end.py" 첫가져오기 2>/dev/null; then
       _UD="$(NF_STATE="$NF_STATE" python3 -I "$NF_PYDIR/../tools/acceptance.py" 넘어가기전 4 2>/dev/null)"
       if [ -n "$_UD" ]; then printf '%s\n' "$_UD"; exit 1; fi
@@ -16,7 +55,7 @@ case "$KIND" in
       if [ -n "$_MISSI" ]; then
         echo "  ⛔ 검증에 들어가기 전에 이 제품을 간단히 적어야 합니다 — 아직:$_MISSI" >&2
         echo "     ledger.sh 제품소개 <한줄|누구|문제|대안|왜지금|해결|뺄것|성공기준|첫사용자|수익> \"<사용자가 읽는 말>\"" >&2
-        exit 1
+        nf_stage_stop
       fi
     fi
     if [ -n "$_SN" ] && [ "$_SN" -ge 4 ]; then
@@ -28,18 +67,24 @@ done = D.연결된기능()
 print(" · ".join(sorted({r["기능"] for r in P.읽기() if str(r["단계"]).strip().isdigit() and int(r["단계"]) >= 4 and r.get("출처") != "단계 기본"} - set(done))))' 2>/dev/null)" || _MISS="?"   # 2026-11-28: 단계에 들어가며 깔린 기본 묶음(AI가 하는 테스트 · 스토어 준비 등)은 기능이 아니다 — 세면 5→6 · 6→7 · 7→8 이 늘 막혔다
       _SCR="$(dirname "$STATE")/screens.tsv"
       if ! { [ -f "$_SCR" ] && grep -q $'^화면\t' "$_SCR"; } && ! awk -F'\t' '$2=="화면없음"&&$3!=""{f=1} END{exit !f}' "$STATE" 2>/dev/null; then
-        echo "  ⛔ 개발에 들어가기 전에 화면 설계서가 있어야 합니다 — 화면 목록 · 화면마다 들어갈 기능 · 화면 사이 이동." >&2
-        echo "     화면이 없는 앱이면 이유를 밝혀 주십시오." >&2
-        echo "     화면: ledger.sh 화면 <이름> <설명> · 화면요소 <화면> <설명> <기능> [세부기능] · 화면그림 <화면> <번호> <꼴> <실제 문구> · 화면이동 <화면> <다음> <무엇을 하면> · 없으면: ledger.sh 화면없음 <이유>" >&2
-        echo "     화면마다: 화면언제 <화면> <언제 보나> · 화면하는일 <화면> <하는 일> · 줄인 이름이면 화면이름 <화면> <풀어 쓴 이름> · 갈리면 화면갈림 <화면> <물음>(이동 조건은 «예» · «아니오 · …»)" >&2
-        exit 1
+        if [ -n "$_WHY" ]; then _DEBT="화면 설계서 적기(화면 목록 · 화면마다 들어갈 기능 · 화면 사이 이동)"
+        else
+          echo "  ⛔ 개발에 들어가기 전에 화면 설계서가 있어야 합니다 — 화면 목록 · 화면마다 들어갈 기능 · 화면 사이 이동." >&2
+          echo "     화면이 없는 앱이면 이유를 밝혀 주십시오." >&2
+          echo "     화면: ledger.sh 화면 <이름> <설명> · 화면요소 <화면> <설명> <기능> [세부기능] · 화면그림 <화면> <번호> <꼴> <실제 문구> · 화면이동 <화면> <다음> <무엇을 하면> · 없으면: ledger.sh 화면없음 <이유>" >&2
+          echo "     화면마다: 화면언제 <화면> <언제 보나> · 화면하는일 <화면> <하는 일> · 줄인 이름이면 화면이름 <화면> <풀어 쓴 이름> · 갈리면 화면갈림 <화면> <물음>(이동 조건은 «예» · «아니오 · …»)" >&2
+          nf_stage_stop
+        fi
       fi
       if [ "$_MISS" = "?" ]; then
         echo "  ⚠️ 기능 사이 연결을 따져 봤는지 재지 못했습니다 — 막지 않고 넘어갑니다." >&2
       elif [ -n "$_MISS" ]; then
-        echo "  ⛔ 이 단계로 가기 전에 기능마다 다른 기능과 어떻게 엮이는지 적어야 합니다 — 아직: $_MISS" >&2
-        echo "     엮이면 「ledger.sh 영향」, 안 엮이면 「ledger.sh 독립 <기능> <이유>」" >&2
-        exit 1
+        if [ -n "$_WHY" ]; then _DEBT="${_DEBT:+$_DEBT · }기능마다 다른 기능과의 연결 적기($_MISS)"
+        else
+          echo "  ⛔ 이 단계로 가기 전에 기능마다 다른 기능과 어떻게 엮이는지 적어야 합니다 — 아직: $_MISS" >&2
+          echo "     엮이면 「ledger.sh 영향」, 안 엮이면 「ledger.sh 독립 <기능> <이유>」" >&2
+          nf_stage_stop
+        fi
       fi
     fi
     if [ "$_SN" = 3 ]; then
@@ -56,37 +101,21 @@ print(" · ".join(sorted({r["기능"] for r in P.읽기() if str(r["단계"]).st
       printf '%s\t단계\t%s\t\t\n' "$(date +%F)" "$NAME" >> "$STATE"
       echo "  · 단계: $NAME"
     fi
-    case "$_SN" in 5|6|7|8) NF_STATE="$NF_STATE" python3 -I "$NF_PYDIR/../tools/plan.py" 단계기본 "$_SN" 2>/dev/null || true ;; esac
+    if [ -n "$_DEBT" ] && [ "$_nf_cur" != "$NAME" ]; then
+      "$0" 남은것 "설계에서 두고 온 일 — $_DEBT" "" "설계" --화면 "설계에서 빠진 내용 채우기" --종류 "안 보이는 작업" >/dev/null 2>&1 || true
+      echo "  · 설계에서 두고 온 일을 남은 것에 적었습니다: $_DEBT"
+    fi
+    _nf_was="$(NF_LEDGER="$STATE" python3 -I "$NF_PYDIR/../tools/stage_end.py" 번호 "$_nf_cur" 2>/dev/null)" || _nf_was=""
+    for _nf_k in 5 6 7 8; do
+      case "$_SN" in 5|6|7|8) ;; *) break ;; esac
+      if [ "$_nf_k" = "$_SN" ] || { [ "$_nf_k" -le 6 ] && [ "$_nf_k" -lt "$_SN" ] && [ -n "$_nf_was" ] && [ "$_nf_was" -lt "$_nf_k" ] \
+           && [ -z "$_nf_imp" ]; }; then
+        NF_STATE="$NF_STATE" python3 -I "$NF_PYDIR/../tools/plan.py" 단계기본 "$_nf_k" 2>/dev/null || true
+      fi
+    done
     python3 -I "$NF_PYDIR/new_product_guide.py" "$STATE" 단계 2>/dev/null || true
     board_nudge 단계
-    _BR="$NF_PYDIR/brain.sh"
-    if [ -n "$_SN" ] && [ -x "$_BR" ] && [ -n "${NF_BRAIN_BASE:-}" ] && [ -n "${NF_DOORKEY:-}" ] && [ -z "${NF_NO_BRAIN_LIST:-}" ]; then
-      _GL="$(NF_BRAIN_TIMEOUT=4 "$_BR" "$_SN" --목록 2>/dev/null)"
-      case "$_GL" in *"못 받았습니다"*|*"could not"*|*"Could not"*) echo "$_GL"; _GL="" ;; esac
-      if [ -n "$_GL" ]; then
-        echo "  · 이 단계에서 받을 수 있는 안내: $_GL"
-        echo "    지금 하는 일에 맞는 것을 골라 바로 받으십시오: brain.sh $_SN <갈래>"
-      fi
-      if NF_LEDGER="$STATE" python3 -I "$NF_PYDIR/../tools/stage_end.py" 크롬확장인가 2>/dev/null; then
-        _CXT="$(printf '%s\n' "$_GL" | tr '·,' '\n\n' | sed 's/^ *//; s/ *$//' | grep '크롬확장$' | head -1)"
-        _CXB=""; [ -n "$_CXT" ] && _CXB="$(NF_BRAIN_TIMEOUT=6 "$_BR" "$_SN" "$_CXT" 2>/dev/null)"
-        if printf '%s' "$_CXB" | grep -q 'developer.chrome.com'; then
-          echo "  · [모델] 크롬 확장 프로그램에만 있는 규칙입니다. 이 단계에서 지키고, 사용자가 정할 것만 여쭈십시오."
-          printf '%s\n' "$_CXB" | sed 's/^/    /'
-        elif [ "$_SN" != 0 ] && [ "$_SN" != 2 ]; then
-          echo "  · [모델] 크롬 확장 안내를 받지 못했습니다. developer.chrome.com/docs/webstore 의 공식 문서를 직접 확인하고 진행하십시오."
-        fi
-      fi
-      if { [ "$_SN" = 1 ] || [ "$_SN" = 3 ]; } && ! awk -F'\t' '$2=="빠진기능"{f=1} END{exit !f}' "$STATE" 2>/dev/null; then
-        _MF="$(NF_BRAIN_TIMEOUT=6 "$_BR" 3 설계-처방/빠진기능 2>/dev/null)"
-        if printf '%s' "$_MF" | grep -q '| 항목 |'; then
-          echo "  · [모델] 다들 있는데 기획에서 빠지는 기능 점검표입니다. 사용자가 말하지 않았어도 이 앱에 해당하는 줄을 먼저 제안하십시오."
-          echo "    코드 · 기록 · 앱 종류로 알 수 있는 줄은 알려 드리고, 남은 줄만 data/asking.md 대로 «이 기능도 필요합니다 — 넣겠습니까»로 여쭈십시오."
-          echo "    답을 줄마다 적으십시오: ledger.sh 빠진기능 \"<항목>\" 넣음|해당없음|다음번 \"<왜 — 사용자 말씀 또는 근거>\". 넣음이면 기능추가 4 도 하십시오."
-          printf '%s\n' "$_MF" | sed 's/^/    /'
-        fi
-      fi
-    fi
+    nf_stage_guides
     if [ "$_SN" = 1 ] || [ "$_SN" = 0 ]; then
       if [ "$_SN" = 0 ]; then _APPQ=$(NF_LEDGER="$STATE" python3 -I "$NF_PYDIR/../tools/stage_end.py" 진단빈것 2>/dev/null)
       else _APPQ=$(NF_LEDGER="$STATE" python3 -I "$NF_PYDIR/../tools/stage_end.py" 앱설정빈것 2>/dev/null); fi

@@ -25,6 +25,9 @@ print("NF_RG_FILE=" + shlex.quote(str(ti.get("file_path") or "")))
 print("NF_RG_CMD=" + shlex.quote(str(ti.get("command") or "")))
 EOPY
 )"
+if [ -n "${CLAUDE_PROJECT_DIR:-}" ] && [ -n "${NIGHTFLIGHT_PROJECT_DIR:-}" ] && [ "$NIGHTFLIGHT_PROJECT_DIR" != "$CLAUDE_PROJECT_DIR" ]; then
+  . "$(dirname "$0")/hook_project.sh" 2>/dev/null && _nf_hp="$(nf_hook_project "$NIGHTFLIGHT_PROJECT_DIR" "$CLAUDE_PROJECT_DIR")" && export NIGHTFLIGHT_PROJECT_DIR="$_nf_hp"
+fi
 . "$(dirname "$0")/project-root.sh"
 nf_registered || exit 0
 

@@ -1,6 +1,15 @@
 # 8 After launch
 
 
+## First, record the stage
+
+```bash
+"${CLAUDE_PLUGIN_ROOT}/bin/ledger.sh" 단계 "8. 출시후"
+```
+
+If the product is already in this stage, nothing changes. If it is blocked by unfinished items and the user asked for work in this stage, add `--이유 "<what the user said>"` at the end.
+If you skip this, the cockpit stays on the old stage, and the items and guides for this stage do not appear.
+
 ## What this stage does
 
 When the user moves on to the next app, run only the app stages again. Do not re-ask the questions from the stages about the user themselves.

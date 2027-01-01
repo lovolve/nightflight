@@ -193,6 +193,9 @@ print("AGAIN=" + ("1" if d.get("stop_hook_active") else "0"))
 ' 2>/dev/null || true)"
 fi
 
+if . "$HERE/hook_project.sh" 2>/dev/null; then
+  _nf_hp="$(nf_hook_project "${CLAUDE_PROJECT_DIR:-}" "${CWD:-}")" && { CLAUDE_PROJECT_DIR="$_nf_hp"; export CLAUDE_PROJECT_DIR; }
+fi
 ROOT="${CLAUDE_PROJECT_DIR:-${CWD:-$(cd "$HERE/.." && pwd)}}"
 _nf_next_of() {
   local _f

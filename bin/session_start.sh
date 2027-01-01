@@ -26,6 +26,7 @@ try: d=json.load(sys.stdin)
 except Exception: d={}
 print(str((d if isinstance(d,dict) else {}).get("session_id") or ""))' 2>/dev/null || true)"
 export NF_SESSION
+. "$HERE/hook_project.sh" 2>/dev/null && nf_hook_follow "$(printf '%s' "$IN" | nf_hook_cwd)"
 
 . "$HERE/project-root.sh" 2>/dev/null || exit 0
 nf_registered || { printf '%s' "$IN" >/dev/null; exit 0; }
@@ -63,6 +64,11 @@ NF_UI_LANG="$(nf_lang 2>/dev/null)"; printf '%s\n' "$NF_UI_LANG" > "$NF_HOME/lan
 printf '%s' "$IN" | NF_UI_LANG="$NF_UI_LANG" NF_STATE="$NF_STATE" HERE="$HERE" NF_PID="$NF_PID" NF_DOORKEY="${NF_DOORKEY:-}" NF_KEYFILE="$NF_HOME/license_state" \
   NF_MPRINT="$NF_MPRINT" NF_BID="$NF_BID" NF_DEV="$NF_DEV" NF_CALL="$NF_CALL" \
   NF_HOME="$NF_HOME" NF_CARRY_URL="${NF_CARRY_URL:-${NF_BRAIN_BASE:-}/rest/v1/rpc/들고오기}" python3 -I "$HERE/session_start.py" 2>/dev/null || true
+if [ -n "$NF_SESSION" ] && [ -d "$NF_STATE" ]; then
+  mkdir -p "$NF_STATE/internal" 2>/dev/null
+  { tail -n 200 "$NF_STATE/internal/start_given" 2>/dev/null; printf '%s\n' "$NF_SESSION"; } > "$NF_STATE/internal/start_given.$$" 2>/dev/null \
+    && mv -f "$NF_STATE/internal/start_given.$$" "$NF_STATE/internal/start_given" 2>/dev/null
+fi
 ( NIGHTFLIGHT_HOME="$NF_HOME" NF_BRAIN_BASE="${NF_BRAIN_BASE:-}" python3 -I "$HERE/tool_tips.py" 받기; NIGHTFLIGHT_HOME="$NF_HOME" NF_BRAIN_BASE="${NF_BRAIN_BASE:-}" python3 -I "$HERE/tool_tips.py" 효과보내기 ) >/dev/null 2>&1 &
 ( NIGHTFLIGHT_HOME="$NF_HOME" NF_BRAIN_BASE="${NF_BRAIN_BASE:-}" NF_DOORKEY="${NF_DOORKEY:-}" NF_MPRINT="$NF_MPRINT" python3 -I "$HERE/../tools/pick_contribution.py" 보내기 ) >/dev/null 2>&1 &
 if [ -f "$NF_HOME/license.new" ]; then

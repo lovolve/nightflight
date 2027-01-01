@@ -419,6 +419,22 @@ def 검증짝닫기(글, 까닭):
             세부상태(r["기능"], r["세부기능"], "완료", "가설과 다름 — 정한 것: " + 까닭)
 
 
+def 코드근거(이름표) -> str:
+    m = re.match(r"코드에 있음\s*[:：]\s*(.+)", (이름표 or "").strip())
+    if not m:
+        return ""
+    뿌리 = _file().resolve().parent.parent
+    for 낱 in re.split(r"[\s,·]+", m.group(1)):
+        낱 = re.sub(r":\d+$", "", 낱.strip("`'\"()"))
+        try:
+            p = (뿌리 / 낱).resolve()
+            if 낱 and p.is_file() and 뿌리 in p.parents and p.parent != _file().resolve().parent:
+                return 낱
+        except (OSError, ValueError):
+            pass
+    return ""
+
+
 def 세부상태(기능, 세부, 상태, 이름표="", 사용자가눌렀다=False):
     if 상태 not in 상태들:
         sys.exit("  ⛔ 상태는 여섯 중 하나입니다: " + " · ".join(상태들))
@@ -449,7 +465,10 @@ def 세부상태(기능, 세부, 상태, 이름표="", 사용자가눌렀다=Fal
                  f"     ledger.sh 세부기능 <단계 번호> \"{기능}\" \"{세부}\"")
     설치전 = all(str(r.get("출처", "")).startswith("설치 전") for r in hit)
     기본칸 = all(str(r.get("출처", "")) == "단계 기본" for r in hit)
-    if not 설치전 and not 기본칸 and not 사용자가눌렀다 and 상태 in ("진행 중", "완료") and any(int(r["단계"]) in (4, 7) and r["상태"] != 상태 for r in hit):
+    근거파일 = 코드근거(준말)
+    이미있음 = (f"\n     ⭐ 이미 만든 기능이면 근거 파일을 붙여 바로 적으십시오:  ledger.sh 세부상태 \"{기능}\" \"{세부}\" \"{상태}\" \"코드에 있음: <파일 경로>\""
+             + ("\n     (적으신 파일을 제품 폴더에서 찾지 못했습니다 — 제품 폴더부터의 경로로 적으십시오)" if 준말.startswith("코드에 있음") else ""))
+    if not 근거파일 and not 설치전 and not 기본칸 and not 사용자가눌렀다 and 상태 in ("진행 중", "완료") and any(int(r["단계"]) in (4, 7) and r["상태"] != 상태 for r in hit):
         n = _출처있는표준수(기능)
         import acceptance as _ac
         if n is not None and n == 0 and not _ac.우회있나(기능, "표준"):
@@ -457,14 +476,14 @@ def 세부상태(기능, 세부, 상태, 이름표="", 사용자가눌렀다=Fal
                      f"     먼저 이 기능을 공식 문서 · 같은 기능의 앱으로 리서치해서 적으십시오:\n"
                      f"     ledger.sh 표준 \"<표준 방식 한 줄>\" \"<출처 — 어느 앱·어느 공식 문서>\" 공식문서|남이한것|돌려봄 \"{기능}\" \"<도구 조합>\" \"<실패 경우>\"\n"
                      f"     (「내기억」으로 적은 것 · 도구 조합이나 실패 경우가 없는 옛 줄은 세지 않습니다)\n"
-                     f"     사용자가 선택지에서 «표준 없이 진행»을 고르셨으면:  ledger.sh 기준없이진행 \"{기능}\" 표준 \"<사용자가 고른 말>\"")
+                     f"     사용자가 선택지에서 «표준 없이 진행»을 고르셨으면:  ledger.sh 기준없이진행 \"{기능}\" 표준 \"<사용자가 고른 말>\"" + 이미있음)
         if any(r["단계"] in _ac.대상단계 for r in hit) and not _ac.기준(기능, 세부) and not _ac.우회있나(기능, "기준"):
-            sys.exit(_ac.막는글(기능, 세부))
+            sys.exit(_ac.막는글(기능, 세부) + 이미있음)
         m = _연결따짐(기능)
         if m is False:
             sys.exit(f"  ⛔ 「{기능}」이 다른 기능과 어떻게 엮이는지 적혀 있지 않습니다 — 따져 보지 않고 «{상태}» 상태로 옮기지 않습니다.\n"
                      f"     엮이면:   ledger.sh 영향 \"{기능}\" \"<같이 바뀌는 기능>\" \"같은것을쓴다: <무엇>\" 리서치|표준|깨졌다\n"
-                     f"     안 엮이면: ledger.sh 독립 \"{기능}\" \"<왜 다른 기능과 안 엮이나>\"")
+                     f"     안 엮이면: ledger.sh 독립 \"{기능}\" \"<왜 다른 기능과 안 엮이나>\"" + 이미있음)
     독립대기 = False
     if 상태 == "완료" and not 낮춤 and not 사용자가눌렀다:
         try:
@@ -861,6 +880,12 @@ def _기획채움(rows):
     return out
 
 
+def _맞춘날(rows) -> str:
+    def 날(것):
+        return max((r.get("바뀐날") or "" for r in 것 if not (r.get("출처") == "단계 기본" and r["상태"] == "시작 전")), default="")
+    return 날([r for r in rows if str(r["단계"]) in ("4", "5", "6", "7", "8")]) or 날(rows)
+
+
 def compute():
     rows = 읽기()
     _설명 = 설명읽기()
@@ -912,7 +937,7 @@ def compute():
         for i, e in enumerate(새, 1):
             e["번호"] = i
         x["요소"] = 새
-    return {"있나": bool(rows), "상태들": 상태들, "단계": per, "화면들": 화면, "하는일들": 화면일읽기(), "없앤것": 없앤것읽기(),
+    return {"있나": bool(rows), "맞춘날": _맞춘날(rows), "상태들": 상태들, "단계": per, "화면들": 화면, "하는일들": 화면일읽기(), "없앤것": 없앤것읽기(),
             "안정함": [{"번호": v["번호"], "무엇": v["무엇"], "추측": v["추측"]} for v in _열]}
 
 

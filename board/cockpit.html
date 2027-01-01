@@ -3009,13 +3009,17 @@ var 남=[], 탈=[]; j.차례.forEach(function(s){ s.forEach(function(n){ if(!다
     for (var k in last) { if (Object.prototype.hasOwnProperty.call(판, k)) last[k] = 판[k]; 들음[k] = true; }
     if (판.feed && 판.feed.items) last.feed = 판.feed.items;
   }
+  function 맞춘글(시각){
+    var m=String((((last.features||{})['설계표'])||{})['맞춘날']||'').match(/^\d{4}-(\d\d)-(\d\d)$/);
+    return m ? '진척을 마지막으로 맞춘 날: '+(+m[1])+'월 '+(+m[2])+'일' : 시각+' 갱신';
+  }
   function 서버로다시(){
     var 살림때=Date.now();
     setInterval(function(){
       if (document.hidden) { if (Date.now()-살림때 > 600000) { 살림때=Date.now(); fetch('/keep',{cache:'no-store'}).catch(function(){}); } return; }
       살림때=Date.now();
       fetch('/board.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw r.status; return r.json(); }).then(function(j){
-        var 지금때=new Date(), 시각=('0'+지금때.getHours()).slice(-2)+':'+('0'+지금때.getMinutes()).slice(-2); setLive(false, 시각+' 갱신');
+        var 지금때=new Date(), 시각=('0'+지금때.getHours()).slice(-2)+':'+('0'+지금때.getMinutes()).slice(-2); setLive(false, 맞춘글(시각));
         if (j['바뀐때']===서버때) return;
         서버때=j['바뀐때']; 서버자료(j['판']||{}); 그리기();
       }).catch(function(){ setLive(false,'조종석 서버와 연결이 끊겼습니다 — 대화창에 «조종석 열어»라고 말씀해 주십시오'); });

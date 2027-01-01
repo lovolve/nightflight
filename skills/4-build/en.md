@@ -1,6 +1,15 @@
 # 4 Build
 
 
+## First, record the stage
+
+```bash
+"${CLAUDE_PLUGIN_ROOT}/bin/ledger.sh" 단계 "4. 개발"
+```
+
+If the product is already in this stage, nothing changes. If it is blocked by unfinished items and the user asked for work in this stage, add `--이유 "<what the user said>"` at the end.
+If you skip this, the cockpit stays on the old stage, and the items and guides for this stage do not appear.
+
 ## What this stage does
 
 This is the longest stretch, and you do not interrupt the user during it. Collect everything that needs a human hand and ask it once, in one batch.

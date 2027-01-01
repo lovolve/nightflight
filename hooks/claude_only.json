@@ -52,6 +52,16 @@
             "timeout": 20
           }
         ]
+      },
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/bin/late_start.sh",
+            "timeout": 60
+          }
+        ]
       }
     ],
     "Notification": [
@@ -74,6 +84,18 @@
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}\"/bin/py_hook.sh self_allow.py",
             "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Skill",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/bin/py_hook.sh stage_enter.py",
+            "timeout": 45
           }
         ]
       }

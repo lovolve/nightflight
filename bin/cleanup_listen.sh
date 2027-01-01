@@ -62,6 +62,7 @@ if 말:
   exit 0
 fi
 
+. "$HERE/hook_project.sh" 2>/dev/null && nf_hook_follow "$(printf '%s' "$IN" | nf_hook_cwd)"
 _nf_sid="$(printf '%s' "$IN" | python3 -I -c 'import json,sys
 try: print(str((json.load(sys.stdin) or {}).get("session_id") or "").replace("\n",""))
 except Exception: pass' 2>/dev/null)"

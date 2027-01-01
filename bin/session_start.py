@@ -634,6 +634,15 @@ def 길이맞추기(줄들, 한도=9500):
     return "\n\n".join("\n".join(b) for b in 덩이들)
 
 
+try:
+    if src in ("", "startup", "resume", "clear"):
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+        import version_check
+        _새판 = version_check.시작안내()
+        if _새판:
+            L.insert(0, _새판 + "\n")
+except Exception:
+    pass
 글 = 길이맞추기(L)
 if os.environ.get("NF_UI_LANG") == "en":
     글 = ("LANGUAGE: This user reads English. Write every reply, question, summary, and record text in English. "

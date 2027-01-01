@@ -15,6 +15,9 @@ _nf_cwd="$(printf '%s' "$IN" | python3 -I "$HERE/cockpit_next_message.py" --폴�
 [ -n "$_nf_cwd" ] && export NIGHTFLIGHT_PROJECT_DIR="$_nf_cwd"
 _nf_sid="$(printf '%s' "$IN" | python3 -I "$HERE/cockpit_next_message.py" --대화 2>/dev/null)"
 [ -n "$_nf_sid" ] && export NF_SESSION="$_nf_sid"
+if [ -n "${CLAUDE_PROJECT_DIR:-}" ] && [ -n "${NIGHTFLIGHT_PROJECT_DIR:-}" ] && [ "$NIGHTFLIGHT_PROJECT_DIR" != "$CLAUDE_PROJECT_DIR" ]; then
+  . "$HERE/hook_project.sh" 2>/dev/null && _nf_hp="$(nf_hook_project "$NIGHTFLIGHT_PROJECT_DIR" "$CLAUDE_PROJECT_DIR")" && export NIGHTFLIGHT_PROJECT_DIR="$_nf_hp"
+fi
 . "$HERE/project-root.sh" 2>/dev/null || exit 0
 nf_registered 2>/dev/null || exit 0
 _nf_f="$(nf_next_file)"
