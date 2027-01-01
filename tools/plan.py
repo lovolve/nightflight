@@ -435,6 +435,14 @@ def 코드근거(이름표) -> str:
     return ""
 
 
+def _파일물음(기능, 세부):
+    try:
+        import independent_check
+        independent_check.파일물음(기능, 세부)
+    except Exception:
+        pass
+
+
 def 세부상태(기능, 세부, 상태, 이름표="", 사용자가눌렀다=False):
     if 상태 not in 상태들:
         sys.exit("  ⛔ 상태는 여섯 중 하나입니다: " + " · ".join(상태들))
@@ -501,6 +509,7 @@ def 세부상태(기능, 세부, 상태, 이름표="", 사용자가눌렀다=Fal
     if 독립대기:
         print(f"  · {기능} / {세부} → 확인 필요 (독립 확인 대기) — 만든 AI가 아니라 따로 띄운 확인 담당 AI가 본 뒤에 완료가 됩니다.")
         print("    턴이 끝나면 확인 담당 AI를 띄우라는 안내가 갑니다.")
+        _파일물음(기능, 세부)
         return
     if 상태 == "완료" and not 낮춤:
         lp = _file().with_name("ledger.tsv")
@@ -514,6 +523,7 @@ def 세부상태(기능, 세부, 상태, 이름표="", 사용자가눌렀다=Fal
             open_items.main(["닿는일", f"{기능} {세부} {이름표}", f"{기능} › {세부}", "설계표"])
         except (SystemExit, Exception):
             pass
+        _파일물음(기능, 세부)
     if 낮춤:
         print(("  ⚠️ 「" + 준말 + "」은 직접 확인한 것이 아니라서" if 준말 else "  ⚠️ 무엇으로 확인했는지가 없어")
               + " 「완료」가 아니라 「확인 필요 · 확인 안 함」으로 적었습니다.\n"

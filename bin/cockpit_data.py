@@ -67,8 +67,9 @@ def bucket(lbl, smap):
     per.setdefault(i, {"decisions": [], "blocks": [], "open": [], "done": [], "labels": []})
     return per[i], i
 
-done_keys = [r[2] for r in rows if r[1] == "끝냄" and r[2].strip() and r[3] != "정확"]
-done_exact = {r[2] for r in rows if r[1] == "끝냄" and r[2].strip() and r[3] == "정확"}
+sys.path.insert(0, os.environ.get("TOOLS") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+import closed as _closed
+닫힌일 = _closed.닫힌줄(rows)
 fixed_keys = [r[2] for r in rows if r[1] == "풀림" and r[2].strip()]
 gone_keys = [r[2] for r in rows if r[1] == "없어짐" and r[2].strip()]
 undone_keys = [r[2] for r in rows if r[1] == "되돌림"]
@@ -108,7 +109,7 @@ for _ri, (d, k, what, why, pre, topic, bound) in enumerate(rows):
         bucket(cur_lbl, SMAP)[0]["blocks"].append(
             {"what": what, "why": why, "ifNot": pre, "key": topic})
     elif k == "남은것":
-        if what not in done_exact and not any(kk in what for kk in done_keys + gone_keys):
+        if _ri not in 닫힌일 and what.strip():
             bucket(restage("남은것", what, why or cur_lbl), SMAP)[0]["open"].append(
                 {"what": what, "key": pre, "topic": topic,
                  "이름표": _ITEM.get(what, (None, None))[0], "종류": _ITEM.get(what, (None, None))[1]})

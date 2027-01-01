@@ -18,12 +18,19 @@
        independent_check.py 목록
        independent_check.py 설명 <기능> <세부기능>    확인 에이전트에게 줄 설명 파일을 짓고 경로를 찍는다
        independent_check.py 기록 <기능> <세부기능> 통과|실패|사람 "<근거 한 줄>" <결과 파일>
+       independent_check.py 근거없음                            어느 코드인지 안 적힌 완료를 모두 보인다
+       independent_check.py 바뀜                                완료한 뒤 코드가 바뀐 기능을 모두 보인다
+       independent_check.py 파일 <기능> <세부기능> <파일…>        그 기능을 만드는 코드 파일을 잇는다 (코드에 없는 일이면: 없음 "<까닭>")
+       independent_check.py 다시 <기능> <세부기능>               완료한 뒤 동작이 바뀌었으면 다시 확인하게 한다
+       independent_check.py 그대로 <기능> <세부기능> "<본 것>"   코드는 바뀌었지만 동작은 그대로다
        independent_check.py 중요 <기능> | 중요뺌 <기능>   사람이 «이것도 중요해» · «이건 아니야»라고 한 것
 """
 import hashlib
+import os
+import re
 import secrets
 import sys
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 여기 = Path(__file__).resolve().parent
@@ -101,6 +108,148 @@ def 소급():
 
 def 대기목록():
     return [v for v in 읽기().values() if v["상태"] == "대기"]
+
+
+def _근거파일(글, 파일들, 앞="") -> set:
+    나온 = set()
+    for w in re.findall(r"[\w가-힣@./\-\[\]()]+\.[A-Za-z]{1,6}", 글 or ""):
+        w = w.strip("()").removeprefix("./")
+        칸 = w.lower().split("/")
+        w = w if w in 파일들 else 앞 + w
+        if w in 파일들 and not w.lower().endswith((".md", ".txt", ".tsv", ".csv", ".log", ".toml", ".json", ".lock", ".yml")) \
+           and not any(x.startswith(("test", "docs")) or x.endswith("tests") for x in 칸) and ".test." not in w and ".spec." not in w:
+            나온.add(w)
+    return 나온
+
+
+def _연결파일() -> Path:
+    return _상태폴더() / "internal" / "feature_files.tsv"
+
+
+def 연결() -> dict:
+    try:
+        줄들 = _연결파일().read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return {}
+    return {(c[1], c[2]): [x for x in c[3].split("|") if x] for c in ((l.split("\t") + [""] * 5) for l in 줄들) if c[0] and not c[0].startswith("#")}
+
+
+def _저장소():
+    from lint_done_unclosed import git
+    repo = git(_상태폴더(), "rev-parse", "--show-toplevel").strip()
+    if not repo:
+        return None
+    앞 = os.path.relpath(_상태폴더().resolve().parent, Path(repo).resolve()).replace(os.sep, "/")
+    return Path(repo), "" if 앞 == "." else 앞 + "/", {x for x in git(Path(repo), "-c", "core.quotepath=off", "ls-files").splitlines() if x}
+
+
+def _완료와근거(곳, 이것=None) -> list:
+    _, 앞, 파일들 = 곳
+    본, 이은, 말 = 읽기(), 연결(), {}
+    try:
+        for l in _기록().read_text(encoding="utf-8", errors="replace").splitlines():
+            c = l.split("\t")
+            if len(c) > 6 and c[1] in ("됐다", "세부확인", "독립확인") and c[6]:
+                말[c[6]] = 말.get(c[6], "") + " " + c[2] + " " + c[3]
+    except OSError:
+        pass
+    나온 = []
+    for r in plan.읽기():
+        k = (r["기능"], r["세부기능"])
+        if r["단계"] not in 대상단계 or r.get("출처") == "단계 기본" or (k != 이것 if 이것 else r["상태"] != "완료"):
+            continue
+        v = 본.get(k) or {}
+        if v.get("상태") == "대기" and not 이것:
+            continue
+        if k in 이은:
+            것 = set(이은[k])
+        else:
+            것 = _근거파일(" ".join((r["이름표"], r.get("출처") or "", v.get("확인말") or "", v.get("근거") or "", 말.get(f"{k[0]} › {k[1]}", ""))), 파일들, 앞)
+            if not 것:
+                이름 = hashlib.sha1(f"{k[0]}\t{k[1]}".encode("utf-8")).hexdigest()[:10]
+                try:
+                    것 = _근거파일((_상태폴더() / "internal" / "checks" / f"{이름}.result.md").read_text(encoding="utf-8", errors="replace"), 파일들, 앞)
+                except OSError:
+                    pass
+            것 = 것 or None
+        나온.append((*k, max(r.get("바뀐날") or "", v.get("날") or ""), 것))
+    return 나온
+
+
+def 근거없는완료() -> list:
+    곳 = _저장소()
+    return [(a, b) for a, b, _, 것 in _완료와근거(곳) if 것 is None] if 곳 and 곳[2] else []
+
+
+def 파일물음(기능, 세부):
+    곳 = _저장소()
+    if 곳 and 곳[2] and any(x[3] is None for x in _완료와근거(곳, (기능, 세부))):
+        print(f"  [모델] 이 기능을 만드는 코드 파일을 적으십시오: ledger.sh 독립확인 파일 \"{기능}\" \"{세부}\" <파일 경로…> — 코드에 없는 일이면 파일 대신 없음 \"<까닭>\"")
+
+
+def 바뀐완료() -> list:
+    from lint_done_unclosed import git
+    곳 = _저장소()
+    본, 쉬는날 = 읽기(), (date.today() - timedelta(days=7)).isoformat()
+    후보 = [x for x in _완료와근거(곳) if x[2] and x[3] and (본.get(x[:2]) or {}).get("날", "") < 쉬는날] if 곳 else []
+    if not 후보:
+        return []
+    바뀜, 날 = {}, ""
+    for l in git(곳[0], "-c", "core.quotepath=off", "log", "--format=@%cs", "--name-only", "--since=" + min(x[2] for x in 후보)).splitlines():
+        if l.startswith("@"):
+            날 = l[1:]
+        elif l:
+            바뀜.setdefault(l, 날)
+    나온 = []
+    for 기능, 세부, 적은날, 것 in 후보:
+        뒤 = sorted(f for f in 것 if 바뀜.get(f, "") > 적은날)
+        if 뒤:
+            나온.append((기능, 세부, 뒤[0]))
+    return sorted(나온, key=lambda x: x[2])
+
+
+def 파일연결(기능, 세부, 것들):
+    if not any(r["기능"] == 기능 and r["세부기능"] == 세부 for r in plan.읽기()):
+        sys.exit(f"  ⛔ 설계표에 「{기능} / {세부}」 자리가 없습니다")
+    까닭, 담음 = "", []
+    if 것들[0] == "없음":
+        까닭 = " ".join(것들[1:]).strip()
+        if not 까닭:
+            sys.exit("  ⛔ 코드에 없는 일이면 까닭이 필요합니다 — 예: 없음 \"콘솔에서 설정함\"")
+    else:
+        곳 = _저장소()
+        if not 곳:
+            sys.exit("  ⛔ 이 폴더는 git 으로 관리하지 않아 코드가 바뀐 날을 알 수 없습니다")
+        맨위 = 곳[0].resolve()
+        for x in 것들:
+            길 = next((p for p in (맨위 / (곳[1] + x), 맨위 / x) if p.is_file()), None)
+            if 길 is None or 맨위 not in 길.resolve().parents:
+                sys.exit(f"  ⛔ 제품에 「{x}」 파일이 없습니다 — 제품 폴더부터의 경로로 적으십시오")
+            담음.append(os.path.relpath(길, 맨위).replace(os.sep, "/"))
+    p = _연결파일()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with open(p, "a", encoding="utf-8") as f:
+        f.write("\t".join(x.replace("\t", " ").replace("\n", " ") for x in (date.today().isoformat(), 기능, 세부, "|".join(담음), 까닭)) + "\n")
+    print(f"  · 근거 파일을 적었습니다: {기능} / {세부}" + (f" — {' · '.join(담음)}" if 담음 else f" — 코드에 없는 일({까닭})"))
+
+
+def 다시(기능, 세부):
+    if not any(r["기능"] == 기능 and r["세부기능"] == 세부 for r in plan.읽기()) or not 대상인가(기능, 세부):
+        sys.exit(f"  ⛔ 「{기능} / {세부}」은 개발 · 수정 단계의 세부기능이 아닙니다")
+    대기적기(기능, 세부, (읽기().get((기능, 세부)) or {}).get("확인말", ""))
+    print(f"  · 다시 확인할 것으로 적었습니다: {기능} / {세부}")
+
+
+def 그대로(기능, 세부, 까닭):
+    if not any(r["기능"] == 기능 and r["세부기능"] == 세부 and r["상태"] == "완료" for r in plan.읽기()):
+        sys.exit(f"  ⛔ 「{기능} / {세부}」은 완료한 세부기능이 아닙니다")
+    if not (까닭 or "").strip():
+        sys.exit("  ⛔ 무엇을 보고 그대로라고 했는지 한 줄이 필요합니다")
+    v = 읽기().get((기능, 세부)) or {}
+    if v.get("상태") == "대기":
+        sys.exit("  ⛔ 독립 확인을 기다리는 항목입니다 — 확인 결과로 닫으십시오")
+    _적기(기능, 세부, v.get("상태") or "그대로", ((v.get("근거") or "") + " · 뒤의 변경은 동작과 무관: " + 까닭.strip()).strip(" ·"), v.get("열쇠") or "", v.get("확인말") or "")
+    print(f"  · 완료를 그대로 둡니다: {기능} / {세부}")
 
 
 def _기록줄(칸, 무엇):
@@ -281,6 +430,20 @@ def main(a):
         print(설명(a[1], a[2])); return 0
     if k == "기록" and len(a) >= 6:
         기록(a[1], a[2], a[3], a[4], a[5]); return 0
+    if k == "근거없음":
+        for 기능, 세부 in 근거없는완료():
+            print(f"  {기능} / {세부}")
+        return 0
+    if k == "바뀜":
+        for 기능, 세부, 파일 in 바뀐완료():
+            print(f"  {기능} / {세부} — {파일}")
+        return 0
+    if k == "파일" and len(a) >= 4:
+        파일연결(a[1], a[2], a[3:]); return 0
+    if k == "다시" and len(a) >= 3:
+        다시(a[1], a[2]); return 0
+    if k == "그대로" and len(a) >= 4:
+        그대로(a[1], a[2], a[3]); return 0
     if k in ("중요", "중요뺌") and len(a) >= 2:
         중요(a[1], 뺌=(k == "중요뺌")); return 0
     print(__doc__.split("사용:")[1].split("\n\n")[0])

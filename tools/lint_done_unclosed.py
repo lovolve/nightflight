@@ -28,10 +28,9 @@ def 열린일(ledger: Path) -> list[tuple[str, str]]:
             c = line.rstrip("\n").split("\t")
             if len(c) > 2:
                 rows.append(c)
-    정확 = {r[2] for r in rows if r[1] == "끝냄" and r[2] and len(r) > 3 and r[3] == "정확"}
-    닫힘 = [r[2] for r in rows if r[2] and (r[1] == "없어짐" or (r[1] == "끝냄" and not (len(r) > 3 and r[3] == "정확")))]
-    return [(r[0], r[2]) for r in rows
-            if r[1] == "남은것" and r[2] and r[2] not in 정확 and not any(k in r[2] for k in 닫힘)]
+    import closed
+    닫힘 = closed.닫힌줄(rows)
+    return [(r[0], r[2]) for i, r in enumerate(rows) if r[1] == "남은것" and r[2] and i not in 닫힘]
 
 
 _GIT안전 = ["-c", "core.fsmonitor=false", "-c", "log.showSignature=false"]

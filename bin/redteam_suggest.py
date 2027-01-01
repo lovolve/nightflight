@@ -18,22 +18,41 @@ from important import 이름분야
 }
 if 때 == "기능":
     때 = 이름분야(기능)
-if 때 not in 까닭 or not 기록:
+if (때 not in 까닭 and 때 != "다시") or not 기록:
     sys.exit(0)
 
-이미 = set()
+답함, 권한날 = set(), {}
 _권함 = os.path.join(os.path.dirname(기록), "internal", "redteam_suggested.tsv")
-for 파일, 칸번호 in ((기록, 2), (_권함, 1)):
+
+
+def _칸들(파일):
     try:
-        for 줄 in open(파일, encoding="utf-8", errors="replace"):
-            칸 = 줄.rstrip("\n").split("\t")
-            if 파일 == 기록 and (len(칸) < 3 or 칸[1] != "레드팀"):
-                continue
-            if len(칸) > 칸번호:
-                이미.add(칸[칸번호])
+        return [줄.rstrip("\n").split("\t") for 줄 in open(파일, encoding="utf-8", errors="replace")]
     except OSError:
-        pass
-if 때 in 이미:
+        return []
+
+
+for c in _칸들(기록):
+    if len(c) > 2 and c[1] == "레드팀":
+        답함.add(c[2])
+for c in _칸들(_권함):
+    if len(c) > 1:
+        권한날.setdefault(c[1], []).append(c[0])
+오늘, 최대 = time.strftime("%Y-%m-%d"), 3
+
+
+def 권할까(것):
+    return 것 not in 답함 and 오늘 not in 권한날.get(것, []) and len(권한날.get(것, [])) < 최대
+
+
+다시 = 때 == "다시"
+if 다시:
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+    import stage_end
+    단계 = stage_end.지금(기록) or 0
+    지남 = {"개발": 6, "출시": 7}
+    때 = next((k for k in 권한날 if k in 까닭 and 권할까(k) and 단계 < 지남.get(k, 9)), "")
+if not 때 or not 권할까(때):
     sys.exit(0)
 try:
     os.makedirs(os.path.dirname(_권함), exist_ok=True)
@@ -46,3 +65,5 @@ except OSError:
 print("  · 레드팀 권함 — " + 이름 + ": " + 까닭[때] + ".")
 print("    [모델] 사용자에게 위 까닭을 한두 줄로 말하고 «개발팀과 보안팀으로 레드팀을 돌려 볼까요? 건너뛰셔도 됩니다»라고 물으십시오. 막지 않습니다.")
 print("    [모델] 돌리자고 하시면 «레드팀» 스킬대로 하고 ledger.sh 레드팀 돌림 " + 때 + " \"<찾은 것 요약>\" · 건너뛰자고 하시면 ledger.sh 레드팀 넘김 " + 때 + " 으로 적으십시오.")
+if 다시:
+    print("    [모델] 전에 권했는데 답이 기록에 없습니다. 이미 돌렸거나 건너뛰기로 했으면 묻지 말고 위 명령으로 적으십시오. 아니면 사용자의 첫 말에 답한 뒤 한 번 물으십시오.")

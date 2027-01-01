@@ -575,6 +575,16 @@ if isinstance(_doing, dict) and _doing.get("있나") and not _doing.get("오늘�
     say("   [모델] 첫 답을 하기 전에 기록 · 커밋으로 그 일이 끝났는지 보십시오. 끝났으면 `ledger.sh 하는중끝` 다음 `ledger.sh 조종석지금` 을 부르십시오. 이어서 하는 일이면 그대로 두십시오. 사용자에게 묻지 않습니다.")
     say()
 
+if src != "compact":
+    try:
+        _레 = subprocess.run([sys.executable, "-I", os.path.join(os.environ["HERE"], "redteam_suggest.py"), os.path.join(STATE, "ledger.tsv"), "다시"],
+                            capture_output=True, text=True, timeout=3).stdout.strip()
+        if _레:
+            say(_레)
+            say()
+    except Exception:
+        pass
+
 if opens:
     rows, tail = cut(opens, 6, "카드")
     say("**지금 하던 것** %d건" % len(opens))

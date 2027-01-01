@@ -72,9 +72,8 @@ def compute():
     표 = 이름표()
     fmap, ftable = 연결(), 기능표()
 
-    끝낸정확 = {c[2] for c in led if len(c) > 3 and c[1] == "끝냄" and c[3] == "정확"}
-    끝낸키 = [c[2] for c in led if len(c) > 2 and c[1] == "끝냄" and c[2] not in 끝낸정확]
-    없앤키 = [c[2] for c in led if len(c) > 2 and c[1] == "없어짐"]
+    import closed
+    닫힘 = closed.닫힌줄(led)
     풀림 = [c[2] for c in led if len(c) > 2 and c[1] in ("풀림", "없어짐")]
 
     feats, 미연결, 주제없음 = {}, {}, {"된것": 0, "남은것": 0}
@@ -104,7 +103,7 @@ def compute():
         return f["하위"].setdefault(이름, {"이름": 이름, "된것": 0, "확인된것": 0,
                                           "확인칸없음": 0, "남은것": 0, "줄들": [], "남은줄들": []})
 
-    for c in led:
+    for _i, c in enumerate(led):
         kind = c[1] if len(c) > 1 else ""
         what = c[2] if len(c) > 2 else ""
         if kind in ("됐다", "남은것") and _종류(표, what) == 안보임:
@@ -133,9 +132,9 @@ def compute():
                                     "상태": "확인함" if 확인됨 else "기계가 못 봄"})
             f["방금된것"] = what
         elif kind == "남은것":
-            if any(k in what for k in 없앤키):
+            if 닫힘.get(_i) == "없어짐":
                 continue
-            끝냈나 = what in 끝낸정확 or any(k in what for k in 끝낸키)
+            끝냈나 = 닫힘.get(_i) == "끝냄"
             topic = c[5] if len(c) > 5 else ""
             name, miss, 하위 = 어디(topic)
             if name is None:

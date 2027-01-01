@@ -355,9 +355,10 @@ PYEOF
     [ -f "$STATE" ] && awk -F'\t' -v k="$KEY" '$2=="남은것" && index($3,k){f=1} END{exit !f}' "$STATE" \
       || { echo "  「$KEY」이 들어간 «남은 것»을 못 찾았습니다." >&2; exit 1; }
     _nf_hits="$(awk -F'\t' -v k="$KEY" '
-      $2=="끝냄" { done[++n]=$3; ex[n]=($4=="정확"); next }
-      $2=="남은것" { open[++m]=$3 }
-      END { for (i=1;i<=m;i++) { if (!index(open[i],k)) continue; c=0; for (j=1;j<=n;j++) if (done[j]!="" && (ex[j] ? open[i]==done[j] : index(open[i],done[j]))) c=1; if (!c) print open[i] } }' "$STATE" 2>/dev/null)"
+      $3=="" { next }
+      $2=="남은것" { open[++m]=$3; next }
+      $2=="끝냄" || $2=="없어짐" { ex=($2=="끝냄" && $4=="정확"); for (i=1;i<=m;i++) if (!c[i] && (ex ? open[i]==$3 : index(open[i],$3))) c[i]=1 }
+      END { for (i=1;i<=m;i++) if (!c[i] && index(open[i],k)) print open[i] }' "$STATE" 2>/dev/null)"
     _nf_exact=""
     if [ "$(printf '%s\n' "$_nf_hits" | grep -c .)" -gt 1 ] && printf '%s\n' "$_nf_hits" | grep -qxF -- "$KEY"; then
       _nf_exact=1; _nf_hits="$KEY"

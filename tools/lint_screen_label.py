@@ -84,8 +84,8 @@ def 전부() -> int:
             for b in 검사(칸):
                 bad.append(f"  ⛔ 「{칸}」 — {b}")
     led = _rows(st / "ledger.tsv")
-    끝정확 = {c[2] for c in led if len(c) > 3 and c[1] == "끝냄" and c[3] == "정확"}
-    끝 = [c[2] for c in led if len(c) > 2 and c[1] == "끝냄" and c[2] not in 끝정확]
+    import closed
+    닫힘 = closed.닫힌줄(led)
     날 = {}
     for c in led:
         if len(c) > 2:
@@ -111,13 +111,13 @@ def 전부() -> int:
                 빠짐.append((c[2], "항목·값·다시 볼 조건"))
             elif len(f) < 4 or not f[3]:
                 빠짐.append((c[2], "다시 볼 조건"))
-    for c in led:
+    for _i, c in enumerate(led):
         if len(c) < 3 or c[1] not in ("표준", "시도", "영향", "남은것"):
             continue
         키 = c[2]
         if c[1] == "영향":
             키 = (c[4].partition(":")[2].strip() if len(c) > 4 else "")
-        if c[1] == "남은것" and (c[2] in 끝정확 or any(k in c[2] for k in 끝)):
+        if _i in 닫힘:
             continue
         t = 표.get(키)
         if not t or len(t) < 3 or not t[2]:

@@ -43,12 +43,11 @@ def _겹(a: str, b: str) -> bool:
 def 모으기(st: Path) -> list:
     rows = _줄들(st)
     out = []
-    done = [r[2] for r in rows if r[1] == "끝냄" and r[2].strip() and r[3] != "정확"]
-    exact = {r[2] for r in rows if r[1] == "끝냄" and r[2].strip() and r[3] == "정확"}
-    gone = [r[2] for r in rows if r[1] == "없어짐" and r[2].strip()]
+    import closed
+    닫힘 = closed.닫힌줄(rows)
     seen = set()
-    for r in rows:
-        if r[1] == "남은것" and r[2] not in seen and r[2] not in exact and not any(k in r[2] for k in done + gone):
+    for i, r in enumerate(rows):
+        if r[1] == "남은것" and r[2].strip() and r[2] not in seen and i not in 닫힘:
             seen.add(r[2])
             out.append({"종류": "남은 것", "이름": r[2], "명령": f'ledger.sh 끝냄 "{r[2]}"'})
     ended = [r[2] for r in rows if r[1] == "기다림끝" and r[2].strip() and r[3] != "정확"]
