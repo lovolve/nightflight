@@ -39,7 +39,15 @@ case "$KIND" in
   단계)
     NAME="${2:?단계 이름 — 0. 진단 · 1. 기획 · 2. 검증 · 3. 설계 · 4. 개발 · 5. 테스트 · 6. 출시 · 7. 수정 · 8. 출시후}"
     _nf_imp=""; NF_LEDGER="$STATE" python3 -I "$NF_PYDIR/../tools/stage_end.py" 첫가져오기 2>/dev/null && _nf_imp=1
-    _WHY=""; [ "${3:-}" = "--이유" ] && _WHY="${4:-}"
+    _WHY=""; _nf_opt=""
+    for _nf_a in "$@"; do
+      if [ "$_nf_opt" = "--이유" ]; then case "$_nf_a" in --*) ;; *) _WHY="$_nf_a" ;; esac; fi
+      case "$_nf_a" in --이유=*) _WHY="${_nf_a#--이유=}" ;; esac
+      _nf_opt="$_nf_a"
+    done
+    if [ -z "$_WHY" ] && printf '%s\n' "$@" | grep -q -- '^--이유'; then
+      echo "  ⛔ --이유 뒤에 까닭이 없습니다 — 사용자가 한 말을 따옴표로 묶어 적으십시오." >&2; exit 1
+    fi
     _SN=$(NF_LEDGER="$STATE" python3 -I "$NF_PYDIR/../tools/stage_end.py" 번호 "$NAME" 2>/dev/null) || _SN=""
     NF_LEDGER="$STATE" python3 -I "$NF_PYDIR/../tools/stage_end.py" 넘기 "$NAME" "$_WHY"; _nf_rc=$?
     [ "$_nf_rc" = 2 ] && exit 1
