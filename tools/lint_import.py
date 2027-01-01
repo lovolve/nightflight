@@ -20,6 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _root
+import product_name
 
 칸들 = [
     ("지금 단계",       ("기록", "단계"),          'ledger.sh 단계 "<번호>. <이름>"'),
@@ -85,7 +86,7 @@ def 센다():
         elif 어디 == "앱설정":
             n = sum(1 for c in 줄 if len(c) > 2 and c[1] == "앱설정" and c[2] in 무엇.split("|"))
             if 이름 == "제품 이름" and not n:
-                n = sum(1 for c in 줄 if len(c) > 2 and c[1] == "결정" and "제품 이름" in c[2])
+                n = 1 if product_name.이름(줄, st) else sum(1 for c in 줄 if len(c) > 2 and c[1] == "결정" and "제품 이름" in c[2])
         elif 어디 == "설계표":
             n = sum(1 for c in plan줄 if c and (c[0] == 무엇 if 무엇 != "4+" else c[0].isdigit() and int(c[0]) >= 4))
         elif 어디 == "설치전":

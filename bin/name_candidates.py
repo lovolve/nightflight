@@ -36,6 +36,11 @@ for dp, dn, fn in os.walk(뿌리):
                 m = re.search(r'<string\s+name="app_name"[^>]*>([^<]+)</string>', open(p, encoding="utf-8", errors="replace").read())
                 if m and 깨끗(m.group(1)):
                     후보.append((0, 깨끗(m.group(1))))
+            elif f == "manifest.json":
+                d = json.load(open(p, encoding="utf-8"))
+                n = d.get("name") if isinstance(d, dict) and d.get("manifest_version") else None
+                if isinstance(n, str) and not n.startswith("__MSG_") and 깨끗(re.split(r"\s*[:|]\s+", n)[0]):
+                    후보.append((0, 깨끗(re.split(r"\s*[:|]\s+", n)[0])))
             elif f == "pubspec.yaml" and dp == 뿌리:
                 m = re.search(r"^name:\s*[\"']?([^\"'\n]+)", open(p, encoding="utf-8", errors="replace").read(), re.M)
                 if m and 깨끗(m.group(1)):

@@ -35,8 +35,10 @@ case "$KIND" in
       echo
     fi
     echo "── 사용자에게 이렇게 여쭙니다 (이미 적힌 칸은 묻지 않습니다) ──"
-    _nf_have="$(awk -F'\t' '$2=="앱설정" && $3!="" && $4!="" { v[$3]=$4; s[$3]=$5 }
-      END { m["플랫폼"]="①"; m["앱이름"]="③-1"; m["만들것"]="③"; m["돈받기"]="④"; m["붙일서비스"]="④-1"
+    _nf_name="$(python3 -I "$NF_PYDIR/../tools/product_name.py" "$STATE" 2>/dev/null)"
+    _nf_have="$(NM="$_nf_name" awk -F'\t' '$2=="앱설정" && $3!="" && $4!="" { v[$3]=$4; s[$3]=$5 }
+      END { if (ENVIRON["NM"]!="") { if (v["앱이름"]!=ENVIRON["NM"]) s["앱이름"]="기록"; v["앱이름"]=ENVIRON["NM"] }
+            m["플랫폼"]="①"; m["앱이름"]="③-1"; m["만들것"]="③"; m["돈받기"]="④"; m["붙일서비스"]="④-1"
             for (k in m) if (k in v) printf "%s %s «%s»(%s) · ", m[k], k, v[k], (s[k]==""?"적힘":s[k]) }' "$STATE" 2>/dev/null)"
     if [ -n "$_nf_have" ]; then
       echo "  [모델] 이미 적힌 칸 — ${_nf_have% · } — 이 번호의 질문은 묻지 말고, 적힌 값과 어디서 읽었는지를 한 줄로 알리십시오."
@@ -236,8 +238,9 @@ case "$KIND" in
     echo "── 지금 설정 (마지막에 말씀하신 것) ──────────────"
     { [ -f "$STATE" ] && awk -F'\t' '$2=="앱설정"{printf "앱\t%s\t%s\t%s\t%s\n", $3, $4, $5, $1}' "$STATE"
       [ -f "${NF_PERSON:-/nonexistent}" ] && awk -F'\t' 'NF>=3{printf "사람\t%s\t%s\t%s\t%s\n", $2, $3, $4, $1}' "$NF_PERSON"
-    } | awk -F'\t' '{src[$2]=$1; v[$2]=$3; w[$2]=$4; d[$2]=$5}
-      END{ n=split("플랫폼 만드는법 웹도구한계 만들것 앱이름 기능 돈받기 계정종류 계정만든날 이미한것 전에만든것", k, " ")
+    } | NM="$(python3 -I "$NF_PYDIR/../tools/product_name.py" "$STATE" 2>/dev/null)" awk -F'\t' '{src[$2]=$1; v[$2]=$3; w[$2]=$4; d[$2]=$5}
+      END{ if(ENVIRON["NM"]!="" && v["앱이름"]!=ENVIRON["NM"]){ v["앱이름"]=ENVIRON["NM"]; src["앱이름"]="앱"; w["앱이름"]="기록"; if(d["앱이름"]=="") d["앱이름"]="결정" }
+           n=split("플랫폼 만드는법 웹도구한계 만들것 앱이름 기능 돈받기 계정종류 계정만든날 이미한것 전에만든것", k, " ")
            for(i=1;i<=n;i++) if(k[i] in v)
              printf "   [%s] %s: %s   (%s · %s)\n", src[k[i]], k[i], v[k[i]], w[k[i]], d[k[i]]
            for(i=1;i<=n;i++) if(!(k[i] in v)) printf "   %s: 아직 안 들었습니다\n", k[i] }'

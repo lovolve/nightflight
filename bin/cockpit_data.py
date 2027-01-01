@@ -592,17 +592,8 @@ try:
 except Exception as _e:
     _fd = {"기능들": [], "못봤다": f"{type(_e).__name__}", "설계표": _plan(), "설계점검": _design_check()}
     w("features.json", _fd)
-_appname = ([r[3] for r in rows if r[1] == "앱설정" and r[2] == "앱이름" and len(r) > 3 and r[3].strip()] or [""])[-1]
-if not _appname:
-    try:
-        _fl = os.path.join(os.path.dirname(os.environ.get("STATE", "")), "feed-labels.tsv")
-        _원문 = {r[2] for r in rows if r[1] == "결정" and len(r) > 2}
-        for _l in open(_fl, encoding="utf-8"):
-            _c = _l.rstrip("\n").split("\t")
-            if len(_c) > 2 and not _l.startswith("#") and _c[1].strip() == "제품 이름" and _c[0] in _원문 and _c[2].strip():
-                _appname = _c[2].split(" (")[0].strip()
-    except Exception:
-        pass
+import product_name as _pn
+_appname = _pn.이름(rows, os.path.dirname(os.environ.get("STATE", "")))
 _folder = os.path.basename(os.path.dirname(os.path.dirname(os.environ["STATE"]))) \
     if os.environ.get("STATE") else ""
 try:

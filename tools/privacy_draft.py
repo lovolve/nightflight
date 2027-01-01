@@ -5,16 +5,18 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _root
+import product_name
 
 if len(sys.argv) < 2 or not Path(sys.argv[1]).is_dir():
     print("쓰는 법: privacy_draft.py <프로젝트 폴더>")
     sys.exit(0)
 뿌리 = Path(sys.argv[1]).resolve()
 lp = _root.ledger()
-설정 = {}
+설정, 기록줄 = {}, []
 try:
     for l in lp.read_text(encoding="utf-8").splitlines():
         c = l.split("\t")
+        기록줄.append(c)
         if len(c) > 3 and c[1] == "앱설정" and c[3].strip():
             설정.setdefault(c[2], []).append(c[3].strip())
 except OSError:
@@ -54,7 +56,7 @@ for dp, dn, fn in os.walk(뿌리):
                 pass
 쓰는서비스 = [(n, 일) for n, 일, 패 in 서비스표 if re.search(패, 글)]
 
-앱 = 마지막.get("앱이름") or "[확인 필요: 앱 이름]"
+앱 = product_name.이름(기록줄, lp.parent) or "[확인 필요: 앱 이름]"
 항목 = ["앱을 쓰는 동안 생기는 기록(오류 기록 · 기기 종류 · 운영체제 판)"]
 if "전화기를 바꿔도 그대로 쓰기" in 기능들 or "다른 사람과 같이 쓰기" in 기능들 or any(n in ("Supabase", "Firebase(Google)") for n, _ in 쓰는서비스):
     항목.append("회원 가입 정보(이메일 주소 또는 애플 · 구글 로그인 식별 값)")

@@ -45,6 +45,7 @@ except Exception:
     SRC = None
 
 import _root as _root_mod
+import product_name
 
 REPEAT_MIN = 3
 보내기켬 = True
@@ -119,10 +120,7 @@ def _app_tag():
 
 
 def _app_name():
-    name = ""
-    for c in _rows(_state() / "ledger.tsv"):
-        if len(c) > 3 and c[1] == "앱설정" and c[2] == "앱이름":
-            name = c[3].strip()
+    name = product_name.이름(list(_rows(_state() / "ledger.tsv")), _state())
     return "" if name in ("", "없음", "모름") else name
 
 
